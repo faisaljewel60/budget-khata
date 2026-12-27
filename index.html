@@ -1,0 +1,3421 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>আয়-ব্যয় ও বাজেট খাতা</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", "Kalpurush", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f6f9;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 14px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 600px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.08);
+      height: fit-content;
+    }
+
+    header {
+      position: relative;
+      text-align: center;
+      margin-bottom: 18px;
+      padding: 0 80px;
+    }
+
+    header h1 {
+      font-size: 1.52rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    .header-actions {
+      position: absolute;
+      top: 2px;
+      right: 0;
+      display: flex;
+      gap: 6px;
+    }
+
+    .header-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .header-icon-btn:hover {
+      background: #e2e8f0;
+      animation: wiggle 0.4s ease;
+    }
+
+    .header-icon-btn.is-locked {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1d4ed8;
+    }
+
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 8px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #0f766e);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+      animation: floatSoft 3s ease-in-out infinite;
+    }
+
+    .view-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .view-tab {
+      padding: 8px 6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #475569;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .view-tab .tab-icon {
+      font-size: 1rem;
+      transition: transform 0.2s ease;
+    }
+
+    .view-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .view-tab.active .tab-icon {
+      transform: scale(1.18);
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+      animation: fadePanel 0.25s ease;
+    }
+
+    .month-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .month-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .month-bar label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .month-select {
+      width: auto;
+      min-width: 155px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+      border-radius: 8px;
+    }
+
+    .total-card {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .nw-card {
+      background: linear-gradient(135deg, #0f766e, #0f172a);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .loan-card {
+      background: linear-gradient(135deg, #7c3aed, #4338ca);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .total-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .total-label {
+      font-size: 0.82rem;
+      opacity: 0.9;
+    }
+
+    .total-amount {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .split-box {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .split-label {
+      font-size: 0.78rem;
+      opacity: 0.88;
+    }
+
+    .split-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .split-value.income-val { color: #bbf7d0; }
+    .split-value.expense-val { color: #fecaca; }
+
+    .budget-input-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .budget-input-wrap label {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 600;
+    }
+
+    .budget-input {
+      width: 128px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .budget-input::placeholder { color: rgba(255, 255, 255, 0.65); }
+    .budget-input:focus {
+      outline: none;
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.24);
+      box-shadow: none;
+    }
+
+    .budget-progress-wrap { margin-top: 14px; }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #4ade80;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .progress-fill.warning { background: #fbbf24; }
+    .progress-fill.over { background: #f87171; }
+
+    .budget-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.94);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .expense-form,
+    .sub-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sub-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sub-card-header h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .expense-form.editing {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .editing-banner {
+      display: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #1d4ed8;
+    }
+
+    .expense-form.editing .editing-banner { display: block; }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .type-btn {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: #475569;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .type-btn.active-expense,
+    .type-btn.active-liability,
+    .type-btn.active-owe {
+      background: #ffffff;
+      color: #dc2626;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .type-btn.active-income,
+    .type-btn.active-asset,
+    .type-btn.active-lent {
+      background: #ffffff;
+      color: #15803d;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .field.amount-field {
+      flex: 0 0 135px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: #0f172a;
+      background: #ffffff;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .error-msg {
+      display: none;
+      font-size: 0.84rem;
+      color: #dc2626;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .error-msg.visible { display: block; }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button.add-btn {
+      flex: 1;
+      padding: 11px;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button.add-btn:hover { background: #1e293b; }
+    button.add-btn.income-mode { background: #15803d; }
+    button.add-btn.income-mode:hover { background: #166534; }
+    button.add-btn.primary-mode { background: #2563eb; }
+    button.add-btn.primary-mode:hover { background: #1d4ed8; }
+    button.add-btn:active { transform: scale(0.99); }
+
+    button.cancel-edit-btn {
+      display: none;
+      padding: 11px 15px;
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button.cancel-edit-btn.visible { display: inline-block; }
+
+    .breakdown-section {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .breakdown-section.visible { display: block; }
+
+    .breakdown-section h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+
+    .breakdown-layout {
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .donut-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .donut-svg {
+      width: 140px;
+      height: 140px;
+      color: #0f172a;
+    }
+
+    .donut-track {
+      stroke: #e2e8f0;
+    }
+
+    .donut-center-label {
+      font-size: 8.5px;
+      fill: #64748b;
+      font-weight: 600;
+    }
+
+    .donut-center-val {
+      font-size: 11px;
+      fill: currentColor;
+      font-weight: 700;
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .breakdown-row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-cat {
+      font-weight: 600;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .breakdown-val { color: #475569; }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    .bar-Food { background: #f59e0b; }
+    .bar-Groceries { background: #84cc16; }
+    .bar-Transport { background: #3b82f6; }
+    .bar-Bills { background: #ef4444; }
+    .bar-Electricity { background: #eab308; }
+    .bar-Water { background: #0ea5e9; }
+    .bar-Gas { background: #f97316; }
+    .bar-Internet { background: #2563eb; }
+    .bar-Landline { background: #64748b; }
+    .bar-Rent { background: #e11d48; }
+    .bar-Health { background: #14b8a6; }
+    .bar-Education { background: #6366f1; }
+    .bar-Entertainment { background: #ec4899; }
+    .bar-Shopping { background: #a855f7; }
+    .bar-Family { background: #f97316; }
+    .bar-Travel { background: #06b6d4; }
+    .bar-Loans { background: #8b5cf6; }
+    .bar-Other { background: #64748b; }
+
+    .annual-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .annual-stat {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .annual-stat-label {
+      font-size: 0.74rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .annual-stat-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .annual-stat-val.pos { color: #15803d; }
+    .annual-stat-val.neg { color: #dc2626; }
+
+    .yearly-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .year-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 90px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .year-month {
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .year-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mini-bar-track {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-bar-income {
+      height: 100%;
+      background: #16a34a;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .mini-bar-expense {
+      height: 100%;
+      background: #ef4444;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .year-net {
+      text-align: right;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .year-net.pos { color: #15803d; }
+    .year-net.neg { color: #dc2626; }
+
+    .year-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: #475569;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .list-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .list-header h2 {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .item-count {
+      font-size: 0.78rem;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .filter-select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      border-radius: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      padding: 8px 34px 8px 12px;
+      font-size: 0.9rem;
+      border-radius: 9px;
+    }
+
+    .search-clear {
+      display: none;
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 0.9rem;
+      line-height: 1;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible { display: inline-flex; }
+
+    .filtered-summary {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 7px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filtered-summary.visible { display: flex; }
+
+    .expense-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .expense-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+      animation: slideInRow 0.24s ease;
+    }
+
+    .expense-item.stack {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .item-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .expense-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .expense-item.is-editing {
+      border-color: #60a5fa;
+      background: #eff6ff;
+    }
+
+    .expense-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .expense-name {
+      font-weight: 600;
+      color: #1e293b;
+      word-break: break-word;
+    }
+
+    .expense-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    .category-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+
+    .badge-Food { background: #fef3c7; color: #92400e; }
+    .badge-Groceries { background: #ecfccb; color: #3f6212; }
+    .badge-Transport { background: #dbeafe; color: #1e40af; }
+    .badge-Bills { background: #fee2e2; color: #991b1b; }
+    .badge-Electricity { background: #fef9c3; color: #854d0e; }
+    .badge-Water { background: #e0f2fe; color: #075985; }
+    .badge-Gas { background: #ffedd5; color: #9a3412; }
+    .badge-Internet { background: #dbeafe; color: #1e40af; }
+    .badge-Landline { background: #e2e8f0; color: #334155; }
+    .badge-Rent { background: #ffe4e6; color: #9f1239; }
+    .badge-Health { background: #ccfbf1; color: #115e59; }
+    .badge-Education { background: #e0e7ff; color: #3730a3; }
+    .badge-Entertainment { background: #fce7f3; color: #9d174d; }
+    .badge-Shopping { background: #f3e8ff; color: #6b21a8; }
+    .badge-Family { background: #ffedd5; color: #9a3412; }
+    .badge-Travel { background: #cffafe; color: #155e75; }
+    .badge-Loans { background: #ede9fe; color: #5b21b6; }
+    .badge-Other { background: #e2e8f0; color: #334155; }
+
+    .badge-Salary,
+    .badge-Freelance,
+    .badge-Business,
+    .badge-Bonus,
+    .badge-Investment,
+    .badge-Gift,
+    .badge-Refund,
+    .badge-income-other,
+    .badge-asset,
+    .badge-paid {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-liability,
+    .badge-owe {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .expense-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .expense-amount {
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      margin-right: 4px;
+    }
+
+    .expense-amount.is-income { color: #15803d; }
+    .expense-amount.is-expense { color: #dc2626; }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .edit-btn { font-size: 0.85rem; }
+    .edit-btn:hover { background: #dbeafe; color: #1d4ed8; transform: scale(1.12); }
+    .delete-btn { font-size: 1.15rem; line-height: 1; }
+    .delete-btn:hover { background: #fee2e2; color: #dc2626; transform: scale(1.12); }
+
+    .quick-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .quick-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+
+    .empty-state {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.88rem;
+      padding: 16px 10px;
+    }
+
+    .nw-group { margin-bottom: 18px; }
+
+    .nw-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .nw-group-header h2 {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .nw-subtotal {
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nw-subtotal.is-asset { color: #15803d; }
+    .nw-subtotal.is-liability { color: #dc2626; }
+
+    .footer-actions {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .footer-actions.visible { display: flex; }
+
+    .secondary-btn {
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .secondary-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+
+    .danger-link {
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #dc2626;
+      cursor: pointer;
+    }
+
+    .danger-link:hover { background: #fef2f2; }
+
+    .backup-bar {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .backup-label {
+      font-size: 0.8rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .backup-input-hidden { display: none; }
+
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    }
+
+    .lock-screen.visible { display: flex; }
+
+    .lock-card {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 20px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      animation: popIn 0.28s ease;
+    }
+
+    .lock-pin-input {
+      text-align: center;
+      font-size: 1.5rem;
+      letter-spacing: 0.45em;
+      font-weight: 700;
+      margin: 14px 0 10px;
+    }
+
+    .popup-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      z-index: 1700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      max-width: calc(100vw - 28px);
+    }
+
+    .popup-toast.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .popup-toast.is-success { background: #14532d; }
+    .popup-toast.is-warning { background: #92400e; }
+    .popup-toast.is-error { background: #991b1b; }
+
+    .toast-check { width: 22px; height: 22px; flex-shrink: 0; }
+    .toast-check path { stroke-dasharray: 36; stroke-dashoffset: 36; }
+    .popup-toast.visible .toast-check path { animation: drawCheck 0.4s ease forwards; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1600;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.visible { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 18px;
+      padding: 24px 22px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      animation: popIn 0.26s ease;
+    }
+
+    .modal-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    .modal-icon.danger { background: #fee2e2; color: #dc2626; animation: pulseRing 1.6s infinite; }
+    .modal-icon.warning { background: #fef3c7; color: #d97706; animation: wiggle 0.6s ease; }
+    .modal-icon.info { background: #dbeafe; color: #1d4ed8; }
+
+    .modal-title { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+    .modal-text { font-size: 0.88rem; color: #475569; line-height: 1.5; margin-bottom: 14px; }
+    .modal-extra { margin-bottom: 14px; }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .modal-actions { display: flex; justify-content: center; gap: 10px; }
+
+    .modal-btn {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .modal-btn-cancel { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .modal-btn-danger { background: #dc2626; color: #ffffff; }
+    .modal-btn-primary { background: #2563eb; color: #ffffff; }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.86) translateY(10px); }
+      70% { opacity: 1; transform: scale(1.03) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes slideInRow {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadePanel {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg); }
+      75% { transform: rotate(10deg); }
+    }
+    @keyframes drawCheck {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    body.dark { background-color: #0f172a; color: #e2e8f0; }
+    body.dark .app-container { background: #1e293b; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4); }
+    body.dark header h1,
+    body.dark .sub-card-header h2,
+    body.dark .list-header h2,
+    body.dark .breakdown-section h2,
+    body.dark .breakdown-cat,
+    body.dark .expense-name,
+    body.dark .nw-group-header h2,
+    body.dark .year-month { color: #f1f5f9; }
+    body.dark header p,
+    body.dark .month-bar label,
+    body.dark label,
+    body.dark .breakdown-val,
+    body.dark .expense-meta,
+    body.dark .backup-label,
+    body.dark .year-legend,
+    body.dark .annual-stat-label { color: #94a3b8; }
+    body.dark .header-icon-btn { background: #0f172a; border-color: #334155; color: #fde68a; }
+    body.dark .header-icon-btn.is-locked { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+    body.dark .view-tabs { background: #0f172a; }
+    body.dark .view-tab { color: #94a3b8; }
+    body.dark .view-tab.active { background: #334155; color: #f8fafc; }
+    body.dark .expense-form,
+    body.dark .sub-card,
+    body.dark .breakdown-section,
+    body.dark .expense-item,
+    body.dark .filtered-summary,
+    body.dark .annual-stat { background: #0f172a; border-color: #334155; }
+    body.dark .expense-form.editing,
+    body.dark .expense-item.is-editing { background: #172554; border-color: #3b82f6; }
+    body.dark .type-toggle { background: #1e293b; }
+    body.dark .type-btn { color: #94a3b8; }
+    body.dark .type-btn.active-expense,
+    body.dark .type-btn.active-liability,
+    body.dark .type-btn.active-owe { background: #334155; color: #fca5a5; }
+    body.dark .type-btn.active-income,
+    body.dark .type-btn.active-asset,
+    body.dark .type-btn.active-lent { background: #334155; color: #86efac; }
+    body.dark input,
+    body.dark select { background: #1e293b; border-color: #475569; color: #f8fafc; }
+    body.dark .budget-input { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.35); color: #fff; }
+    body.dark .list-header,
+    body.dark .footer-actions,
+    body.dark .nw-group-header,
+    body.dark .backup-bar { border-color: #334155; }
+    body.dark .item-count,
+    body.dark .bar-track,
+    body.dark .mini-bar-track,
+    body.dark .search-clear { background: #334155; color: #cbd5e1; }
+    body.dark .donut-svg { color: #f8fafc; }
+    body.dark .donut-track { stroke: #334155; }
+    body.dark .donut-center-label { fill: #94a3b8; }
+    body.dark .expense-amount.is-expense,
+    body.dark .nw-subtotal.is-liability,
+    body.dark .year-net.neg,
+    body.dark .annual-stat-val.neg { color: #fca5a5; }
+    body.dark .expense-amount.is-income,
+    body.dark .nw-subtotal.is-asset,
+    body.dark .year-net.pos,
+    body.dark .annual-stat-val.pos { color: #86efac; }
+    body.dark .secondary-btn,
+    body.dark button.cancel-edit-btn,
+    body.dark .quick-btn,
+    body.dark .modal-btn-cancel { background: #0f172a; border-color: #475569; color: #e2e8f0; }
+    body.dark .modal-card,
+    body.dark .lock-card { background: #1e293b; color: #e2e8f0; }
+    body.dark .modal-title { color: #f8fafc; }
+    body.dark .modal-text { color: #94a3b8; }
+    body.dark .error-msg { background: #450a0a; border-color: #7f1d1d; color: #fca5a5; }
+
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; padding: 0; }
+      .app-container { box-shadow: none; max-width: 100%; padding: 12px; }
+      .header-actions, .view-tabs, .expense-form, .search-wrap, .footer-actions,
+      .backup-bar, .icon-btn, .quick-btn, .popup-toast, .modal-backdrop, .lock-screen,
+      .budget-input-wrap, #printReportBtn { display: none !important; }
+      .view-panel { display: block !important; page-break-inside: avoid; margin-bottom: 18px; }
+      .total-card, .nw-card, .loan-card { background: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #cbd5e1; }
+      .split-value.income-val, .split-value.expense-val { color: #0f172a !important; }
+    }
+
+    @media (max-width: 480px) {
+      header { padding: 0 0 8px; }
+      .header-actions { position: static; justify-content: center; margin-top: 8px; }
+      .input-row { flex-direction: column; }
+      .field.amount-field { flex: 1; }
+      .total-top { flex-direction: column; }
+      .budget-input-wrap { align-items: flex-start; }
+      .budget-input { text-align: left; }
+      .breakdown-layout { grid-template-columns: 1fr; }
+      .year-row { grid-template-columns: 68px 1fr 78px; }
+      .annual-summary-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+  <meta name="theme-color" content="#2563eb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="বাজেট খাতা">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+  <div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-label="পিন লক">
+    <div class="lock-card">
+      <div class="brand-icon" aria-hidden="true">🔒</div>
+      <h2>অ্যাপ লক করা আছে</h2>
+      <p style="font-size:0.86rem; color:#64748b; margin-top:4px;">খোলার জন্য আপনার ৪ সংখ্যার পিন দিন</p>
+      <input type="password" inputmode="numeric" maxlength="4" id="unlockPinInput" class="lock-pin-input" placeholder="••••">
+      <div class="error-msg" id="unlockErrorMsg" role="alert"></div>
+      <button type="button" class="add-btn primary-mode" id="unlockBtn" style="width:100%;">খুলুন</button>
+    </div>
+  </div>
+
+  <main class="app-container">
+    <header>
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+          <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+          <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+        </svg>
+      </div>
+      <h1>আয়-ব্যয় ও বাজেট খাতা</h1>
+      <p>দৈনন্দিন হিসাব, মাসিক বাজেট, সঞ্চয়, ঋণ, সম্পদ ও দায়</p>
+      <div class="header-actions">
+        <button type="button" class="header-icon-btn" id="pinSetupBtn" title="পিন লক সেটিংস" aria-label="পিন লক সেটিংস">🔓</button>
+        <button type="button" class="header-icon-btn" id="themeToggle" title="ডার্ক মোড চালু করুন" aria-label="ডার্ক মোড চালু করুন">🌙</button>
+      </div>
+    </header>
+
+    <nav class="view-tabs" aria-label="অ্যাপের বিভাগ">
+      <button type="button" class="view-tab active" id="tabCashflow"><span class="tab-icon" aria-hidden="true">💰</span><span>আয়-ব্যয়</span></button>
+      <button type="button" class="view-tab" id="tabPlanning"><span class="tab-icon" aria-hidden="true">📊</span><span>বার্ষিক ও লক্ষ্য</span></button>
+      <button type="button" class="view-tab" id="tabLoans"><span class="tab-icon" aria-hidden="true">🤝</span><span>ঋণ খাতা</span></button>
+      <button type="button" class="view-tab" id="tabNetWorth"><span class="tab-icon" aria-hidden="true">🏦</span><span>সম্পদ ও দায়</span></button>
+    </nav>
+
+    <div class="view-panel active" id="panelCashflow">
+      <div class="month-bar">
+        <div class="month-bar-left">
+          <label for="monthFilter">মাস:</label>
+          <select id="monthFilter" class="month-select" aria-label="মাস অনুযায়ী ফিল্টার">
+            <option value="All">সব ১২ মাস</option>
+          </select>
+        </div>
+        <button type="button" class="secondary-btn" id="printReportBtn">🖨️ প্রিন্ট / PDF</button>
+      </div>
+
+      <section class="total-card" aria-live="polite">
+        <div class="total-top">
+          <div>
+            <div class="total-label" id="totalLabel">মোট উদ্বৃত্ত</div>
+            <div class="total-amount" id="totalAmount">৳০.০০</div>
+          </div>
+          <div class="budget-input-wrap">
+            <label for="budgetLimit" id="budgetLimitLabel">খরচের বাজেট (৳)</label>
+            <input type="number" id="budgetLimit" class="budget-input" placeholder="5000" min="0" step="100" inputmode="decimal">
+          </div>
+        </div>
+
+        <div class="summary-split">
+          <div class="split-box">
+            <div class="split-label">মোট আয়</div>
+            <div class="split-value income-val" id="incomeTotal">৳০.০০</div>
+          </div>
+          <div class="split-box">
+            <div class="split-label">মোট ব্যয়</div>
+            <div class="split-value expense-val" id="spentTotal">৳০.০০</div>
+          </div>
+        </div>
+
+        <div class="budget-progress-wrap">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="budget-status">
+            <span id="budgetPercent">০% বাজেট ব্যবহৃত</span>
+            <span id="budgetRemaining">উপরে বাজেট লিখুন</span>
+          </div>
+        </div>
+      </section>
+
+      <form class="expense-form" id="expenseForm" novalidate>
+        <div class="editing-banner">হিসাব সংশোধন করছেন — পরিবর্তন করে সংরক্ষণ করুন</div>
+
+        <div class="type-toggle" role="group" aria-label="হিসাবের ধরন">
+          <button type="button" class="type-btn active-expense" id="typeExpenseBtn">ব্যয়</button>
+          <button type="button" class="type-btn" id="typeIncomeBtn">আয়</button>
+        </div>
+
+        <div class="input-row">
+          <div class="field">
+            <label for="itemName" id="itemNameLabel">কীসে খরচ করেছেন?</label>
+            <input type="text" id="itemName" placeholder="যেমন: চা, দুপুরের খাবার, বাস ভাড়া" autocomplete="off">
+          </div>
+          <div class="field amount-field">
+            <label for="itemAmount">পরিমাণ (৳)</label>
+            <input type="number" id="itemAmount" placeholder="120" min="0.01" step="0.01" inputmode="decimal">
+          </div>
+        </div>
+
+        <div class="input-row">
+          <div class="field">
+            <label for="itemCategory">খাত / ক্যাটাগরি</label>
+            <select id="itemCategory"></select>
+          </div>
+          <div class="field">
+            <label for="itemDate">তারিখ</label>
+            <input type="date" id="itemDate">
+          </div>
+        </div>
+
+        <div class="error-msg" id="errorMsg" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="submit" class="add-btn" id="submitBtn">ব্যয় যোগ করুন</button>
+          <button type="button" class="cancel-edit-btn" id="cancelEditBtn">বাতিল</button>
+        </div>
+      </form>
+
+      <section class="breakdown-section" id="breakdownSection">
+        <h2>খরচের খাতভিত্তিক চার্ট ও হিসাব</h2>
+        <div class="breakdown-layout">
+          <div class="donut-wrap" id="donutChartWrap"></div>
+          <div class="breakdown-list" id="breakdownList"></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="list-header">
+          <div class="list-header-left">
+            <h2>লেনদেনের তালিকা</h2>
+            <span class="item-count" id="itemCount">০টি হিসাব</span>
+          </div>
+          <select id="categoryFilter" class="filter-select" aria-label="খাত অনুযায়ী ফিল্টার">
+            <option value="All">সব লেনদেন</option>
+            <optgroup label="ধরন">
+              <option value="type:expense">শুধু ব্যয়</option>
+              <option value="type:income">শুধু আয়</option>
+            </optgroup>
+            <optgroup label="ইউটিলিটি বিল" id="filterUtilityGroup"></optgroup>
+            <optgroup label="ব্যয়ের খাত" id="filterExpenseGroup"></optgroup>
+            <optgroup label="আয়ের খাত" id="filterIncomeGroup"></optgroup>
+          </select>
+        </div>
+
+        <div class="search-wrap">
+          <input type="search" id="searchInput" class="search-input" placeholder="বিবরণ বা খাত লিখে খুঁজুন..." aria-label="লেনদেন খুঁজুন" autocomplete="off">
+          <button type="button" class="search-clear" id="searchClearBtn" aria-label="সার্চ মুছুন">×</button>
+        </div>
+
+        <div class="filtered-summary" id="filteredSummary">
+          <span id="filteredLabel">মোট</span>
+          <strong id="filteredTotal">৳০.০০</strong>
+        </div>
+
+        <ul class="expense-list" id="expenseList">
+          <li class="empty-state">এখনও কোনো হিসাব যোগ করা হয়নি। উপরে প্রথম আয় বা ব্যয় লিখুন!</li>
+        </ul>
+
+        <div class="footer-actions" id="footerActions">
+          <button type="button" class="secondary-btn" id="exportCsvBtn">CSV ডাউনলোড</button>
+          <button type="button" class="danger-link" id="clearAllBtn">সব মুছুন</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="view-panel" id="panelPlanning">
+      <section class="sub-card">
+        <div class="sub-card-header">
+          <h2 id="yearlyCardTitle">📅 ১২ মাসের সারসংক্ষেপ</h2>
+          <div class="year-legend">
+            <span><span class="legend-dot" style="background:#16a34a;"></span>আয়</span>
+            <span><span class="legend-dot" style="background:#ef4444;"></span>ব্যয়</span>
+          </div>
+        </div>
+        <div class="annual-summary-strip" id="annualSummaryStrip"></div>
+        <div class="yearly-grid" id="yearlyOverviewGrid"></div>
+      </section>
+
+      <section class="sub-card">
+        <div class="sub-card-header">
+          <h2>🔁 মাসিক ফিক্সড বিল (Recurring)</h2>
+          <button type="button" class="quick-btn" id="applyRecurringBtn">+ চলতি মাসে যোগ করুন</button>
+        </div>
+        <div class="input-row">
+          <div class="field">
+            <label for="recName">বিলের নাম</label>
+            <input type="text" id="recName" placeholder="যেমন: বাসা ভাড়া, ওয়াইফাই">
+          </div>
+          <div class="field amount-field">
+            <label for="recAmount">পরিমাণ (৳)</label>
+            <input type="number" id="recAmount" placeholder="12000" min="1" step="1">
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="field">
+            <label for="recCategory">খাত</label>
+            <select id="recCategory"></select>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button type="button" class="add-btn primary-mode" id="addRecurringBtn">টেমপ্লেট সেভ করুন</button>
+          </div>
+        </div>
+        <ul class="expense-list" id="recurringList">
+          <li class="empty-state">কোনো ফিক্সড বিল সেভ করা নেই।</li>
+        </ul>
+      </section>
+
+      <section class="sub-card">
+        <div class="sub-card-header">
+          <h2>🎯 সঞ্চয় লক্ষ্যমাত্রা (Savings Goals)</h2>
+        </div>
+        <div class="input-row">
+          <div class="field">
+            <label for="goalName">লক্ষ্যের নাম</label>
+            <input type="text" id="goalName" placeholder="যেমন: জরুরি তহবিল, ঈদ, ভ্রমণ">
+          </div>
+          <div class="field amount-field">
+            <label for="goalTarget">লক্ষ্য (৳)</label>
+            <input type="number" id="goalTarget" placeholder="50000" min="1" step="100">
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="field">
+            <label for="goalSaved">বর্তমানে জমা (৳)</label>
+            <input type="number" id="goalSaved" placeholder="5000" min="0" step="100">
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button type="button" class="add-btn income-mode" id="addGoalBtn">লক্ষ্য যোগ করুন</button>
+          </div>
+        </div>
+        <ul class="expense-list" id="goalsList">
+          <li class="empty-state">এখনও কোনো সঞ্চয় লক্ষ্য যোগ করা হয়নি।</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="view-panel" id="panelLoans">
+      <section class="loan-card" aria-live="polite">
+        <div class="total-label">নিট ঋণ অবস্থান (পাওনা − দেনা)</div>
+        <div class="total-amount" id="loanNetAmount">৳০.০০</div>
+        <div class="summary-split">
+          <div class="split-box">
+            <div class="split-label">মোট পাওনা (দিয়েছি)</div>
+            <div class="split-value income-val" id="loanTotalLent">৳০.০০</div>
+          </div>
+          <div class="split-box">
+            <div class="split-label">মোট দেনা (নিয়েছি)</div>
+            <div class="split-value expense-val" id="loanTotalOwe">৳০.০০</div>
+          </div>
+        </div>
+      </section>
+
+      <form class="expense-form" id="loanForm" novalidate>
+        <div class="editing-banner">ঋণের তথ্য সংশোধন করছেন — পরিবর্তন করে সংরক্ষণ করুন</div>
+
+        <div class="type-toggle" role="group" aria-label="ঋণের ধরন">
+          <button type="button" class="type-btn active-lent" id="loanTypeLentBtn">পাওনা (ধার দিয়েছি)</button>
+          <button type="button" class="type-btn" id="loanTypeOweBtn">দেনা (ধার নিয়েছি)</button>
+        </div>
+
+        <div class="input-row">
+          <div class="field">
+            <label for="loanPerson">ব্যক্তি / প্রতিষ্ঠানের নাম</label>
+            <input type="text" id="loanPerson" placeholder="যেমন: করিম ভাই, অফিস লোন">
+          </div>
+          <div class="field amount-field">
+            <label for="loanAmount">মোট টাকা (৳)</label>
+            <input type="number" id="loanAmount" placeholder="5000" min="1" step="1">
+          </div>
+        </div>
+
+        <div class="input-row">
+          <div class="field">
+            <label for="loanDueDate">পরিশোধের সম্ভাব্য তারিখ</label>
+            <input type="date" id="loanDueDate">
+          </div>
+          <div class="field">
+            <label for="loanNote">মন্তব্য (ঐচ্ছিক)</label>
+            <input type="text" id="loanNote" placeholder="যেমন: ২ কিস্তিতে শোধ">
+          </div>
+        </div>
+
+        <div class="error-msg" id="loanErrorMsg" role="alert"></div>
+        <div class="form-actions">
+          <button type="submit" class="add-btn primary-mode" id="loanSubmitBtn">ঋণ হিসাব যোগ করুন</button>
+          <button type="button" class="cancel-edit-btn" id="loanCancelEditBtn">বাতিল</button>
+        </div>
+      </form>
+
+      <ul class="expense-list" id="loansList">
+        <li class="empty-state">কোনো ঋণ বা ধারের হিসাব নেই।</li>
+      </ul>
+    </div>
+
+    <div class="view-panel" id="panelNetWorth">
+      <section class="nw-card" aria-live="polite">
+        <div class="total-label">নিট সম্পদ (সম্পদ − দায়)</div>
+        <div class="total-amount" id="netWorthAmount">৳০.০০</div>
+        <div class="summary-split">
+          <div class="split-box">
+            <div class="split-label">মোট সম্পদ</div>
+            <div class="split-value income-val" id="totalAssetsAmount">৳০.০০</div>
+          </div>
+          <div class="split-box">
+            <div class="split-label">মোট দায় / দেনা</div>
+            <div class="split-value expense-val" id="totalLiabilitiesAmount">৳০.০০</div>
+          </div>
+        </div>
+      </section>
+
+      <form class="expense-form" id="nwForm" novalidate>
+        <div class="editing-banner">তথ্য সংশোধন করছেন — পরিবর্তন করে সংরক্ষণ করুন</div>
+
+        <div class="type-toggle" role="group" aria-label="সম্পদ বা দায়ের ধরন">
+          <button type="button" class="type-btn active-asset" id="nwTypeAssetBtn">সম্পদ</button>
+          <button type="button" class="type-btn" id="nwTypeLiabilityBtn">দায় / দেনা</button>
+        </div>
+
+        <div class="input-row">
+          <div class="field">
+            <label for="nwName" id="nwNameLabel">সম্পদের নাম</label>
+            <input type="text" id="nwName" placeholder="যেমন: ব্যাংক সেভিংস, নগদ টাকা, স্বর্ণ" autocomplete="off">
+          </div>
+          <div class="field amount-field">
+            <label for="nwAmount">মূল্য / পরিমাণ (৳)</label>
+            <input type="number" id="nwAmount" placeholder="10000" min="0.01" step="0.01" inputmode="decimal">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="nwCategory">খাত / ধরন</label>
+          <select id="nwCategory"></select>
+        </div>
+
+        <div class="error-msg" id="nwErrorMsg" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="submit" class="add-btn income-mode" id="nwSubmitBtn">সম্পদ যোগ করুন</button>
+          <button type="button" class="cancel-edit-btn" id="nwCancelEditBtn">বাতিল</button>
+        </div>
+      </form>
+
+      <section class="nw-group">
+        <div class="nw-group-header">
+          <h2>সম্পদ (যা আপনার আছে)</h2>
+          <span class="nw-subtotal is-asset" id="assetsSubtotalLabel">৳০.০০</span>
+        </div>
+        <ul class="expense-list" id="assetsList">
+          <li class="empty-state">এখনও কোনো সম্পদ যোগ করা হয়নি।</li>
+        </ul>
+      </section>
+
+      <section class="nw-group">
+        <div class="nw-group-header">
+          <h2>দায় / দেনা (যা আপনাকে পরিশোধ করতে হবে)</h2>
+          <span class="nw-subtotal is-liability" id="liabilitiesSubtotalLabel">৳০.০০</span>
+        </div>
+        <ul class="expense-list" id="liabilitiesList">
+          <li class="empty-state">এখনও কোনো দায় যোগ করা হয়নি।</li>
+        </ul>
+      </section>
+
+      <div class="footer-actions" id="nwFooterActions">
+        <button type="button" class="secondary-btn" id="exportNwCsvBtn">সম্পদ-দায় CSV ডাউনলোড</button>
+      </div>
+    </div>
+
+    <footer class="backup-bar" aria-label="ডেটা ব্যাকআপ এবং রিস্টোর">
+      <span class="backup-label">ডেটা ব্যাকআপ (সব ট্যাব)</span>
+      <div class="backup-actions">
+        <button type="button" class="secondary-btn" id="backupJsonBtn">ব্যাকআপ (JSON)</button>
+        <button type="button" class="secondary-btn" id="restoreJsonBtn">রিস্টোর (JSON)</button>
+        <input type="file" id="restoreFileInput" class="backup-input-hidden" accept=".json,application/json">
+      </div>
+    </footer>
+  </main>
+
+  <div class="popup-toast" id="popupToast" role="status" aria-live="polite">
+    <svg class="toast-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path id="popupToastPath" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="popupToastText"></span>
+  </div>
+
+  <div class="modal-backdrop" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-icon warning" id="modalIcon" aria-hidden="true">⚠️</div>
+      <h2 class="modal-title" id="modalTitle">নিশ্চিত করুন</h2>
+      <p class="modal-text" id="modalText"></p>
+      <div class="modal-extra" id="modalExtra"></div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-cancel" id="modalCancelBtn">বাতিল</button>
+        <button type="button" class="modal-btn modal-btn-primary" id="modalConfirmBtn">ঠিক আছে</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EXPENSES_KEY = "my_expense_log_items_v1";
+    const BUDGET_KEY = "my_expense_log_budget_v1";
+    const MONTHLY_BUDGETS_KEY = "my_expense_log_monthly_budgets_v1";
+    const THEME_KEY = "my_expense_log_theme_v1";
+    const NETWORTH_KEY = "my_expense_log_networth_v1";
+    const RECURRING_KEY = "my_expense_log_recurring_v1";
+    const GOALS_KEY = "my_expense_log_goals_v1";
+    const LOANS_KEY = "my_expense_log_loans_v1";
+    const PIN_KEY = "my_expense_log_pin_v1";
+
+    const UTILITY_CATEGORIES = ["Electricity", "Water", "Gas", "Internet", "Landline"];
+    const EXPENSE_CATEGORIES = [
+      "Food", "Groceries", "Transport",
+      "Electricity", "Water", "Gas", "Internet", "Landline",
+      "Bills", "Rent", "Health", "Education", "Entertainment",
+      "Shopping", "Family", "Travel", "Loans", "Other"
+    ];
+    const INCOME_CATEGORIES = [
+      "Salary", "Freelance", "Business", "Bonus", "Investment",
+      "Gift", "Refund", "Loans", "Other"
+    ];
+    const ASSET_CATEGORIES = [
+      "Cash", "Bank Account", "DPS / Savings", "Investments",
+      "Property", "Gold / Valuables", "Receivable", "Other"
+    ];
+    const LIABILITY_CATEGORIES = [
+      "Bank Loan", "Personal Loan", "Credit Card", "Mortgage", "Payable", "Other"
+    ];
+
+    const CATEGORY_COLORS = {
+      Food: "#f59e0b", Groceries: "#84cc16", Transport: "#3b82f6",
+      Bills: "#ef4444", Electricity: "#eab308", Water: "#0ea5e9",
+      Gas: "#f97316", Internet: "#2563eb", Landline: "#64748b",
+      Rent: "#e11d48", Health: "#14b8a6", Education: "#6366f1",
+      Entertainment: "#ec4899", Shopping: "#a855f7", Family: "#f97316",
+      Travel: "#06b6d4", Loans: "#8b5cf6", Other: "#64748b"
+    };
+
+    const CATEGORY_BN = {
+      "Food": "খাবার",
+      "Groceries": "বাজার / মুদি",
+      "Transport": "যাতায়াত",
+      "Bills": "অন্যান্য বিল",
+      "Electricity": "বিদ্যুৎ বিল",
+      "Water": "পানি বিল",
+      "Gas": "গ্যাস বিল",
+      "Internet": "ইন্টারনেট বিল",
+      "Landline": "ল্যান্ডলাইন / টেলিফোন বিল",
+      "Rent": "বাসা ভাড়া",
+      "Health": "স্বাস্থ্য / চিকিৎসা",
+      "Education": "শিক্ষা",
+      "Entertainment": "বিনোদন",
+      "Shopping": "কেনাকাটা",
+      "Family": "পরিবার",
+      "Travel": "ভ্রমণ",
+      "Loans": "ঋণ / লোন",
+      "Salary": "বেতন",
+      "Freelance": "ফ্রিল্যান্স",
+      "Business": "ব্যবসা",
+      "Bonus": "বোনাস",
+      "Investment": "বিনিয়োগ",
+      "Gift": "উপহার",
+      "Refund": "ফেরত টাকা",
+      "Cash": "নগদ টাকা",
+      "Bank Account": "ব্যাংক অ্যাকাউন্ট",
+      "DPS / Savings": "ডিপিএস / সঞ্চয়",
+      "Investments": "বিনিয়োগ",
+      "Property": "জমি / সম্পত্তি",
+      "Gold / Valuables": "স্বর্ণ / মূল্যবান সামগ্রী",
+      "Receivable": "পাওনা টাকা",
+      "Bank Loan": "ব্যাংক লোন",
+      "Personal Loan": "ব্যক্তিগত ঋণ",
+      "Credit Card": "ক্রেডিট কার্ড",
+      "Mortgage": "গৃহঋণ / মর্টগেজ",
+      "Payable": "দেনা / পরিশোধযোগ্য",
+      "Other": "অন্যান্য"
+    };
+
+    const MONTH_NAMES_BN = [
+      "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
+      "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"
+    ];
+
+    const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+    const toBnDigits = (v) => String(v).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+    const catLabel = (key) => CATEGORY_BN[key] || key;
+
+    function formatMoney(value) {
+      const absVal = Math.abs(value);
+      const formatted = absVal.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return (value < 0 ? "-৳" : "৳") + toBnDigits(formatted);
+    }
+
+    function formatDateBn(dateString) {
+      if (!dateString || !/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return dateString || "";
+      const parts = dateString.split("-");
+      return toBnDigits(Number(parts[2])) + " " + (MONTH_NAMES_BN[Number(parts[1]) - 1] || "") + " " + toBnDigits(parts[0]);
+    }
+
+    function formatMonthLabelBn(monthKey) {
+      if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey || "";
+      const parts = monthKey.split("-");
+      return (MONTH_NAMES_BN[Number(parts[1]) - 1] || "") + " " + toBnDigits(parts[0]);
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    }
+
+    const getMonthKey = (d) => d ? String(d).slice(0, 7) : "";
+
+    function escapeCsvCell(value) {
+      const str = String(value);
+      return (str.includes(",") || str.includes('"') || str.includes("\n"))
+        ? '"' + str.replace(/"/g, '""') + '"'
+        : str;
+    }
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    function readStr(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v !== null ? v : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeStr(key, value) {
+      try {
+        if (value === "" || value === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, value);
+      } catch (e) {}
+    }
+
+    function makeId() {
+      return (typeof crypto !== "undefined" && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : String(Date.now()) + "-" + Math.random().toString(36).slice(2, 9);
+    }
+
+    function sanitizeExpenses(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter((i) => i && typeof i === "object").map((i) => {
+        const type = i.type === "income" ? "income" : "expense";
+        const allowed = type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+        const category = allowed.includes(i.category) ? i.category : "Other";
+        const amount = Number(i.amount);
+        return {
+          id: i.id ?? makeId(),
+          type,
+          name: String(i.name || "হিসাব").slice(0, 120),
+          amount: Number.isFinite(amount) && amount > 0 ? amount : 0,
+          category,
+          date: /^\d{4}-\d{2}-\d{2}$/.test(String(i.date || "")) ? String(i.date) : getTodayISO()
+        };
+      });
+    }
+
+    function sanitizeNetWorth(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter((i) => i && typeof i === "object").map((i) => {
+        const type = i.type === "liability" ? "liability" : "asset";
+        const allowed = type === "liability" ? LIABILITY_CATEGORIES : ASSET_CATEGORIES;
+        const category = allowed.includes(i.category) ? i.category : "Other";
+        const amount = Number(i.amount);
+        return {
+          id: i.id ?? makeId(),
+          type,
+          name: String(i.name || "আইটেম").slice(0, 120),
+          amount: Number.isFinite(amount) && amount > 0 ? amount : 0,
+          category
+        };
+      });
+    }
+
+    function sanitizeRecurring(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter((i) => i && typeof i === "object").map((i) => ({
+        id: i.id ?? makeId(),
+        name: String(i.name || "বিল").slice(0, 120),
+        amount: Number.isFinite(Number(i.amount)) && Number(i.amount) > 0 ? Number(i.amount) : 0,
+        category: EXPENSE_CATEGORIES.includes(i.category) ? i.category : "Other"
+      }));
+    }
+
+    function sanitizeGoals(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter((i) => i && typeof i === "object").map((i) => ({
+        id: i.id ?? makeId(),
+        name: String(i.name || "লক্ষ্য").slice(0, 120),
+        target: Number.isFinite(Number(i.target)) && Number(i.target) > 0 ? Number(i.target) : 1,
+        saved: Number.isFinite(Number(i.saved)) && Number(i.saved) >= 0 ? Number(i.saved) : 0
+      }));
+    }
+
+    function sanitizeLoans(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter((i) => i && typeof i === "object").map((i) => {
+        const amount = Number.isFinite(Number(i.amount)) && Number(i.amount) > 0 ? Number(i.amount) : 0;
+        const paid = Number.isFinite(Number(i.paid)) && Number(i.paid) >= 0 ? Math.min(amount, Number(i.paid)) : 0;
+        return {
+          id: i.id ?? makeId(),
+          type: i.type === "owe" ? "owe" : "lent",
+          person: String(i.person || "ব্যক্তি").slice(0, 120),
+          amount,
+          paid,
+          dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(i.dueDate || "")) ? String(i.dueDate) : "",
+          note: String(i.note || "").slice(0, 160)
+        };
+      });
+    }
+
+    function sanitizeMonthlyBudgets(obj) {
+      const clean = {};
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) return clean;
+      Object.keys(obj).forEach((k) => {
+        if (/^\d{4}-\d{2}$/.test(k)) {
+          const val = Number(obj[k]);
+          if (Number.isFinite(val) && val >= 0) clean[k] = val;
+        }
+      });
+      return clean;
+    }
+
+    let expenses = sanitizeExpenses(readJson(EXPENSES_KEY, []));
+    let budgetLimit = Number(readStr(BUDGET_KEY, "5000"));
+    if (!Number.isFinite(budgetLimit) || budgetLimit < 0) budgetLimit = 5000;
+    let monthlyBudgets = sanitizeMonthlyBudgets(readJson(MONTHLY_BUDGETS_KEY, {}));
+    let netWorthItems = sanitizeNetWorth(readJson(NETWORTH_KEY, []));
+    let recurringBills = sanitizeRecurring(readJson(RECURRING_KEY, []));
+    let savingsGoals = sanitizeGoals(readJson(GOALS_KEY, []));
+    let loans = sanitizeLoans(readJson(LOANS_KEY, []));
+    let savedPin = readStr(PIN_KEY, "");
+
+    let entryType = "expense";
+    let activeFilter = "All";
+    let activeMonth = "All";
+    let searchQuery = "";
+    let editingId = null;
+    let nwType = "asset";
+    let nwEditingId = null;
+    let loanType = "lent";
+    let loanEditingId = null;
+    let popupToastTimer = null;
+    let modalConfirmCallback = null;
+
+    const lockScreenEl = document.getElementById("lockScreen");
+    const unlockPinInput = document.getElementById("unlockPinInput");
+    const unlockErrorMsg = document.getElementById("unlockErrorMsg");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const pinSetupBtn = document.getElementById("pinSetupBtn");
+    const themeToggleBtn = document.getElementById("themeToggle");
+
+    const tabBtns = {
+      cashflow: document.getElementById("tabCashflow"),
+      planning: document.getElementById("tabPlanning"),
+      loans: document.getElementById("tabLoans"),
+      networth: document.getElementById("tabNetWorth")
+    };
+    const panels = {
+      cashflow: document.getElementById("panelCashflow"),
+      planning: document.getElementById("panelPlanning"),
+      loans: document.getElementById("panelLoans"),
+      networth: document.getElementById("panelNetWorth")
+    };
+
+    const popupToastEl = document.getElementById("popupToast");
+    const popupToastPath = document.getElementById("popupToastPath");
+    const popupToastText = document.getElementById("popupToastText");
+    const appModalEl = document.getElementById("appModal");
+    const modalIconEl = document.getElementById("modalIcon");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const modalTextEl = document.getElementById("modalText");
+    const modalExtraEl = document.getElementById("modalExtra");
+    const modalCancelBtn = document.getElementById("modalCancelBtn");
+    const modalConfirmBtn = document.getElementById("modalConfirmBtn");
+
+    function showPopupToast(message, variant) {
+      if (popupToastTimer) clearTimeout(popupToastTimer);
+      popupToastEl.className = "popup-toast";
+      if (variant === "error") {
+        popupToastEl.classList.add("is-error");
+        popupToastPath.setAttribute("d", "M6 6l12 12M18 6L6 18");
+      } else if (variant === "warning") {
+        popupToastEl.classList.add("is-warning");
+        popupToastPath.setAttribute("d", "M12 8v5M12 16h.01");
+      } else {
+        popupToastEl.classList.add("is-success");
+        popupToastPath.setAttribute("d", "M5 13l4 4L19 7");
+      }
+      popupToastText.textContent = message;
+      void popupToastEl.offsetWidth;
+      popupToastEl.classList.add("visible");
+      popupToastTimer = setTimeout(() => popupToastEl.classList.remove("visible"), 2800);
+    }
+
+    function openAppModal(options) {
+      modalIconEl.className = "modal-icon " + (options.iconType || "warning");
+      modalIconEl.textContent = options.icon || "⚠️";
+      modalTitleEl.textContent = options.title || "নিশ্চিত করুন";
+      modalTextEl.textContent = options.text || "";
+      modalExtraEl.innerHTML = "";
+      if (options.extraEl) modalExtraEl.appendChild(options.extraEl);
+      modalConfirmBtn.textContent = options.confirmText || "ঠিক আছে";
+      modalConfirmBtn.className = "modal-btn " + (options.danger ? "modal-btn-danger" : "modal-btn-primary");
+      modalCancelBtn.style.display = options.showCancel === false ? "none" : "inline-block";
+      modalCancelBtn.textContent = options.cancelText || "বাতিল";
+      modalConfirmCallback = options.onConfirm || null;
+      appModalEl.classList.add("visible");
+      if (options.focusEl) {
+        setTimeout(() => options.focusEl.focus(), 40);
+      }
+    }
+
+    function closeAppModal() {
+      appModalEl.classList.remove("visible");
+      modalConfirmCallback = null;
+    }
+
+    modalCancelBtn.addEventListener("click", closeAppModal);
+    modalConfirmBtn.addEventListener("click", () => {
+      const cb = modalConfirmCallback;
+      if (cb) {
+        const shouldClose = cb();
+        if (shouldClose !== false) closeAppModal();
+      } else {
+        closeAppModal();
+      }
+    });
+    appModalEl.addEventListener("click", (e) => { if (e.target === appModalEl) closeAppModal(); });
+
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+      document.body.classList.toggle("dark", isDark);
+      themeToggleBtn.textContent = isDark ? "☀️" : "🌙";
+      themeToggleBtn.title = isDark ? "লাইট মোড চালু করুন" : "ডার্ক মোড চালু করুন";
+    }
+
+    function updatePinButtonUI() {
+      pinSetupBtn.textContent = savedPin ? "🔒" : "🔓";
+      pinSetupBtn.classList.toggle("is-locked", Boolean(savedPin));
+      pinSetupBtn.title = savedPin ? "পিন লক চালু আছে (বন্ধ করুন)" : "৪ সংখ্যার পিন লক সেট করুন";
+    }
+
+    function switchTab(target) {
+      Object.keys(tabBtns).forEach((k) => {
+        tabBtns[k].classList.toggle("active", k === target);
+        panels[k].classList.toggle("active", k === target);
+      });
+      if (target === "planning") renderPlanning();
+      if (target === "loans") renderLoans();
+      if (target === "networth") renderNetWorth();
+    }
+
+    Object.keys(tabBtns).forEach((k) => {
+      tabBtns[k].addEventListener("click", () => switchTab(k));
+    });
+
+    function tryUnlock() {
+      const entered = unlockPinInput.value.trim();
+      if (entered === savedPin) {
+        lockScreenEl.classList.remove("visible");
+        unlockPinInput.value = "";
+        unlockErrorMsg.classList.remove("visible");
+        showPopupToast("স্বাগতম! অ্যাপ আনলক হয়েছে।", "success");
+      } else {
+        unlockErrorMsg.textContent = "ভুল পিন! আবার চেষ্টা করুন।";
+        unlockErrorMsg.classList.add("visible");
+        unlockPinInput.value = "";
+        unlockPinInput.focus();
+      }
+    }
+
+    unlockBtn.addEventListener("click", tryUnlock);
+    unlockPinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
+
+    pinSetupBtn.addEventListener("click", () => {
+      if (savedPin) {
+        openAppModal({
+          icon: "🔒",
+          iconType: "info",
+          title: "পিন লক বন্ধ করবেন?",
+          text: "বর্তমান পিন লকটি সরিয়ে দিতে চাইলে 'পিন বন্ধ করুন' বাটনে চাপুন।",
+          confirmText: "পিন বন্ধ করুন",
+          cancelText: "থাকুক",
+          danger: true,
+          onConfirm: () => {
+            savedPin = "";
+            writeStr(PIN_KEY, "");
+            updatePinButtonUI();
+            showPopupToast("পিন লক বন্ধ করা হয়েছে।", "warning");
+          }
+        });
+      } else {
+        const wrap = document.createElement("div");
+        const input = document.createElement("input");
+        input.type = "password";
+        input.inputMode = "numeric";
+        input.maxLength = 4;
+        input.placeholder = "৪ সংখ্যার পিন (যেমন 1234)";
+        input.style.textAlign = "center";
+        input.style.letterSpacing = "0.25em";
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            modalConfirmBtn.click();
+          }
+        });
+        wrap.appendChild(input);
+
+        openAppModal({
+          icon: "🔒",
+          iconType: "info",
+          title: "৪ সংখ্যার পিন সেট করুন",
+          text: "আপনার হিসাব নিরাপদ রাখতে ৪টি সংখ্যা লিখুন (শুধু এই ব্রাউজারে সেভ হবে)।",
+          extraEl: wrap,
+          focusEl: input,
+          confirmText: "সেট করুন",
+          onConfirm: () => {
+            const val = input.value.trim();
+            if (!/^\d{4}$/.test(val)) {
+              showPopupToast("অনুগ্রহ করে ঠিক ৪টি সংখ্যা দিন।", "error");
+              input.focus();
+              return false;
+            }
+            savedPin = val;
+            writeStr(PIN_KEY, val);
+            updatePinButtonUI();
+            showPopupToast("পিন লক চালু হয়েছে!", "success");
+          }
+        });
+      }
+    });
+
+    const monthFilterSelect = document.getElementById("monthFilter");
+    const printReportBtn = document.getElementById("printReportBtn");
+    const totalLabelEl = document.getElementById("totalLabel");
+    const totalAmountEl = document.getElementById("totalAmount");
+    const incomeTotalEl = document.getElementById("incomeTotal");
+    const spentTotalEl = document.getElementById("spentTotal");
+    const budgetLimitLabel = document.getElementById("budgetLimitLabel");
+    const budgetLimitInput = document.getElementById("budgetLimit");
+    const progressFill = document.getElementById("progressFill");
+    const budgetPercentEl = document.getElementById("budgetPercent");
+    const budgetRemainingEl = document.getElementById("budgetRemaining");
+
+    const expenseForm = document.getElementById("expenseForm");
+    const typeExpenseBtn = document.getElementById("typeExpenseBtn");
+    const typeIncomeBtn = document.getElementById("typeIncomeBtn");
+    const itemNameLabel = document.getElementById("itemNameLabel");
+    const itemNameInput = document.getElementById("itemName");
+    const itemAmountInput = document.getElementById("itemAmount");
+    const itemCategorySelect = document.getElementById("itemCategory");
+    const itemDateInput = document.getElementById("itemDate");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const errorMsg = document.getElementById("errorMsg");
+
+    const breakdownSectionEl = document.getElementById("breakdownSection");
+    const donutChartWrapEl = document.getElementById("donutChartWrap");
+    const breakdownListEl = document.getElementById("breakdownList");
+    const itemCountEl = document.getElementById("itemCount");
+    const categoryFilterSelect = document.getElementById("categoryFilter");
+    const filterUtilityGroup = document.getElementById("filterUtilityGroup");
+    const filterExpenseGroup = document.getElementById("filterExpenseGroup");
+    const filterIncomeGroup = document.getElementById("filterIncomeGroup");
+    const searchInput = document.getElementById("searchInput");
+    const searchClearBtn = document.getElementById("searchClearBtn");
+    const filteredSummaryEl = document.getElementById("filteredSummary");
+    const filteredLabelEl = document.getElementById("filteredLabel");
+    const filteredTotalEl = document.getElementById("filteredTotal");
+    const expenseListEl = document.getElementById("expenseList");
+    const footerActionsEl = document.getElementById("footerActions");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+
+    function getActiveBudgetLimit() {
+      if (activeMonth !== "All" && Object.prototype.hasOwnProperty.call(monthlyBudgets, activeMonth)) {
+        return monthlyBudgets[activeMonth];
+      }
+      return budgetLimit;
+    }
+
+    function getSpentForCurrentMonth() {
+      return (activeMonth === "All" ? expenses : expenses.filter((i) => getMonthKey(i.date) === activeMonth))
+        .filter((i) => i.type !== "income")
+        .reduce((s, i) => s + i.amount, 0);
+    }
+
+    function getBudgetAlertLevel(spent, limit) {
+      if (!limit || limit <= 0) return "";
+      const pct = (spent / limit) * 100;
+      if (pct > 100) return "over";
+      if (pct >= 80) return "warn";
+      return "";
+    }
+
+    function syncBudgetInputDisplay() {
+      const activeLimit = getActiveBudgetLimit();
+      budgetLimitInput.value = activeLimit > 0 ? activeLimit : "";
+      if (activeMonth === "All") {
+        budgetLimitLabel.textContent = "খরচের বাজেট (ডিফল্ট ৳)";
+      } else {
+        const hasOwn = Object.prototype.hasOwnProperty.call(monthlyBudgets, activeMonth);
+        budgetLimitLabel.textContent = hasOwn ? "এই মাসের বাজেট (৳)" : "মাসের বাজেট (ডিফল্ট ৳)";
+      }
+    }
+
+    function fillExpenseCategorySelect(selectEl) {
+      selectEl.innerHTML = "";
+      const generalGroup = document.createElement("optgroup");
+      generalGroup.label = "ব্যয়ের খাত";
+      EXPENSE_CATEGORIES.filter((c) => !UTILITY_CATEGORIES.includes(c)).forEach((c) => {
+        const o = document.createElement("option");
+        o.value = c; o.textContent = catLabel(c);
+        generalGroup.appendChild(o);
+      });
+      const utilGroup = document.createElement("optgroup");
+      utilGroup.label = "ইউটিলিটি বিল";
+      UTILITY_CATEGORIES.forEach((c) => {
+        const o = document.createElement("option");
+        o.value = c; o.textContent = catLabel(c);
+        utilGroup.appendChild(o);
+      });
+      selectEl.appendChild(generalGroup);
+      selectEl.appendChild(utilGroup);
+    }
+
+    function populateFilterCategories() {
+      filterUtilityGroup.innerHTML = "";
+      UTILITY_CATEGORIES.forEach((cat) => {
+        const o = document.createElement("option");
+        o.value = "exp:" + cat; o.textContent = catLabel(cat);
+        filterUtilityGroup.appendChild(o);
+      });
+      filterExpenseGroup.innerHTML = "";
+      EXPENSE_CATEGORIES.filter((c) => !UTILITY_CATEGORIES.includes(c)).forEach((cat) => {
+        const o = document.createElement("option");
+        o.value = "exp:" + cat; o.textContent = catLabel(cat);
+        filterExpenseGroup.appendChild(o);
+      });
+      filterIncomeGroup.innerHTML = "";
+      INCOME_CATEGORIES.forEach((cat) => {
+        const o = document.createElement("option");
+        o.value = "inc:" + cat; o.textContent = catLabel(cat);
+        filterIncomeGroup.appendChild(o);
+      });
+    }
+
+    function setEntryType(type, preferredCategory) {
+      entryType = type === "income" ? "income" : "expense";
+      if (entryType === "expense") {
+        fillExpenseCategorySelect(itemCategorySelect);
+        typeExpenseBtn.className = "type-btn active-expense";
+        typeIncomeBtn.className = "type-btn";
+        itemNameLabel.textContent = "কীসে খরচ করেছেন?";
+        itemNameInput.placeholder = "যেমন: চা, দুপুরের খাবার, বাস ভাড়া";
+        submitBtn.classList.remove("income-mode");
+        submitBtn.textContent = editingId !== null ? "পরিবর্তন সংরক্ষণ করুন" : "ব্যয় যোগ করুন";
+      } else {
+        itemCategorySelect.innerHTML = "";
+        INCOME_CATEGORIES.forEach((cat) => {
+          const o = document.createElement("option");
+          o.value = cat; o.textContent = catLabel(cat);
+          itemCategorySelect.appendChild(o);
+        });
+        typeExpenseBtn.className = "type-btn";
+        typeIncomeBtn.className = "type-btn active-income";
+        itemNameLabel.textContent = "আয়ের উৎস কী?";
+        itemNameInput.placeholder = "যেমন: মাসিক বেতন, ফ্রিল্যান্স কাজ";
+        submitBtn.classList.add("income-mode");
+        submitBtn.textContent = editingId !== null ? "পরিবর্তন সংরক্ষণ করুন" : "আয় যোগ করুন";
+      }
+      if (preferredCategory) itemCategorySelect.value = preferredCategory;
+    }
+
+    function updateMonthOptions() {
+      const yr = new Date().getFullYear();
+      const set = new Set();
+      for (let m = 1; m <= 12; m++) set.add(yr + "-" + String(m).padStart(2, "0"));
+      expenses.forEach((i) => {
+        const k = getMonthKey(i.date);
+        if (k && /^\d{4}-\d{2}$/.test(k)) set.add(k);
+      });
+      const sorted = Array.from(set).sort();
+      if (activeMonth !== "All" && !set.has(activeMonth)) activeMonth = "All";
+      monthFilterSelect.innerHTML = "";
+      const all = document.createElement("option");
+      all.value = "All"; all.textContent = "সব ১২ মাস";
+      monthFilterSelect.appendChild(all);
+      sorted.forEach((k) => {
+        const o = document.createElement("option");
+        o.value = k; o.textContent = formatMonthLabelBn(k);
+        monthFilterSelect.appendChild(o);
+      });
+      monthFilterSelect.value = activeMonth;
+    }
+
+    function startEdit(entry) {
+      editingId = entry.id;
+      setEntryType(entry.type, entry.category);
+      itemNameInput.value = entry.name;
+      itemAmountInput.value = entry.amount;
+      itemDateInput.value = entry.date;
+      cancelEditBtn.classList.add("visible");
+      expenseForm.classList.add("editing");
+      errorMsg.classList.remove("visible");
+      itemNameInput.focus();
+      render();
+    }
+
+    function stopEdit() {
+      editingId = null;
+      itemNameInput.value = "";
+      itemAmountInput.value = "";
+      itemDateInput.value = getTodayISO();
+      cancelEditBtn.classList.remove("visible");
+      expenseForm.classList.remove("editing");
+      setEntryType(entryType);
+      errorMsg.classList.remove("visible");
+    }
+
+    function deleteExpense(id) {
+      if (editingId === id) stopEdit();
+      expenses = expenses.filter((i) => i.id !== id);
+      writeJson(EXPENSES_KEY, expenses);
+      render();
+      showPopupToast("হিসাবটি মুছে ফেলা হয়েছে।", "warning");
+    }
+
+    function updateBudgetBar(totalSpent) {
+      const limit = getActiveBudgetLimit();
+      progressFill.classList.remove("warning", "over");
+      if (!limit || limit <= 0) {
+        progressFill.style.width = "0%";
+        budgetPercentEl.textContent = "বাজেট নির্ধারিত নয়";
+        budgetRemainingEl.textContent = "উপরে বাজেট লিখুন";
+        return;
+      }
+      const pct = (totalSpent / limit) * 100;
+      progressFill.style.width = Math.min(pct, 100).toFixed(1) + "%";
+      budgetPercentEl.textContent = toBnDigits(Math.round(pct)) + "% বাজেট ব্যবহৃত";
+      const rem = limit - totalSpent;
+      if (rem < 0) {
+        progressFill.classList.add("over");
+        budgetRemainingEl.textContent = formatMoney(Math.abs(rem)) + " বেশি খরচ হয়েছে";
+      } else {
+        if (pct >= 80) progressFill.classList.add("warning");
+        budgetRemainingEl.textContent = formatMoney(rem) + " বাকি আছে";
+      }
+    }
+
+    function renderBreakdown(items, totalSpent) {
+      breakdownListEl.innerHTML = "";
+      donutChartWrapEl.innerHTML = "";
+      if (items.length === 0 || totalSpent <= 0) {
+        breakdownSectionEl.classList.remove("visible");
+        return;
+      }
+      breakdownSectionEl.classList.add("visible");
+      const totals = {};
+      EXPENSE_CATEGORIES.forEach((c) => totals[c] = 0);
+      items.forEach((i) => {
+        const k = EXPENSE_CATEGORIES.includes(i.category) ? i.category : "Other";
+        totals[k] += i.amount;
+      });
+
+      const entries = Object.entries(totals).filter((e) => e[1] > 0).sort((a, b) => b[1] - a[1]);
+
+      const radius = 38;
+      const circumference = 2 * Math.PI * radius;
+      let acc = 0;
+      const slices = entries.map(([cat, amt]) => {
+        const frac = amt / totalSpent;
+        const dash = (frac * circumference).toFixed(2);
+        const offset = (-acc * circumference).toFixed(2);
+        acc += frac;
+        const color = CATEGORY_COLORS[cat] || "#64748b";
+        return `<circle cx="50" cy="50" r="${radius}" fill="transparent" stroke="${color}" stroke-width="14" stroke-dasharray="${dash} ${circumference.toFixed(2)}" stroke-dashoffset="${offset}" />`;
+      }).join("");
+
+      const compactTotal = totalSpent >= 100000
+        ? "৳" + toBnDigits((totalSpent / 1000).toFixed(0) + "K")
+        : formatMoney(totalSpent).replace(".০০", "");
+
+      donutChartWrapEl.innerHTML = `
+        <svg viewBox="0 0 100 100" class="donut-svg" role="img" aria-label="খাতভিত্তিক খরচের ডোনাট চার্ট">
+          <g transform="rotate(-90 50 50)">
+            <circle cx="50" cy="50" r="${radius}" fill="transparent" class="donut-track" stroke-width="14" />
+            ${slices}
+          </g>
+          <text x="50" y="45" text-anchor="middle" class="donut-center-label">মোট ব্যয়</text>
+          <text x="50" y="59" text-anchor="middle" class="donut-center-val">${compactTotal}</text>
+        </svg>`;
+
+      entries.forEach(([cat, amt]) => {
+        const pct = Math.round((amt / totalSpent) * 100);
+        const color = CATEGORY_COLORS[cat] || "#64748b";
+        const row = document.createElement("div");
+        row.className = "breakdown-row";
+        row.innerHTML = `
+          <div class="breakdown-row-header">
+            <span class="breakdown-cat"><span class="cat-dot" style="background:${color}"></span>${catLabel(cat)}</span>
+            <span class="breakdown-val">${formatMoney(amt)} (${toBnDigits(pct)}%)</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill bar-${cat}" style="width:${((amt / totalSpent) * 100).toFixed(1)}%"></div>
+          </div>`;
+        breakdownListEl.appendChild(row);
+      });
+    }
+
+    function render() {
+      updateMonthOptions();
+      syncBudgetInputDisplay();
+      const periodItems = activeMonth === "All" ? expenses : expenses.filter((i) => getMonthKey(i.date) === activeMonth);
+      const periodInc = periodItems.filter((i) => i.type === "income");
+      const periodExp = periodItems.filter((i) => i.type !== "income");
+      const totalInc = periodInc.reduce((s, i) => s + i.amount, 0);
+      const totalExp = periodExp.reduce((s, i) => s + i.amount, 0);
+
+      totalLabelEl.textContent = activeMonth === "All" ? "মোট উদ্বৃত্ত" : formatMonthLabelBn(activeMonth) + " — উদ্বৃত্ত";
+      totalAmountEl.textContent = formatMoney(totalInc - totalExp);
+      incomeTotalEl.textContent = formatMoney(totalInc);
+      spentTotalEl.textContent = formatMoney(totalExp);
+      updateBudgetBar(totalExp);
+      renderBreakdown(periodExp, totalExp);
+
+      let visible = periodItems;
+      let label = "মোট";
+      if (activeFilter === "type:expense") { visible = periodExp; label = "মোট ব্যয়"; }
+      else if (activeFilter === "type:income") { visible = periodInc; label = "মোট আয়"; }
+      else if (activeFilter.startsWith("exp:")) {
+        const c = activeFilter.slice(4);
+        visible = periodExp.filter((i) => i.category === c); label = catLabel(c) + " (ব্যয়)";
+      } else if (activeFilter.startsWith("inc:")) {
+        const c = activeFilter.slice(4);
+        visible = periodInc.filter((i) => i.category === c); label = catLabel(c) + " (আয়)";
+      }
+
+      const q = searchQuery.trim().toLowerCase();
+      if (q) {
+        visible = visible.filter((i) =>
+          i.name.toLowerCase().includes(q) ||
+          i.category.toLowerCase().includes(q) ||
+          catLabel(i.category).toLowerCase().includes(q)
+        );
+      }
+      searchClearBtn.classList.toggle("visible", searchQuery.length > 0);
+      itemCountEl.textContent = toBnDigits(visible.length) + "টি হিসাব";
+
+      if (activeFilter !== "All" || q) {
+        filteredLabelEl.textContent = q && activeFilter === "All" ? "খুঁজে পাওয়া মোট" : label;
+        filteredTotalEl.textContent = formatMoney(visible.reduce((s, i) => s + i.amount, 0));
+        filteredSummaryEl.classList.add("visible");
+      } else {
+        filteredSummaryEl.classList.remove("visible");
+      }
+
+      footerActionsEl.classList.toggle("visible", expenses.length > 0);
+      expenseListEl.innerHTML = "";
+      if (visible.length === 0) {
+        const li = document.createElement("li");
+        li.className = "empty-state";
+        li.textContent = expenses.length === 0
+          ? "এখনও কোনো হিসাব যোগ করা হয়নি। উপরে প্রথম আয় বা ব্যয় লিখুন!"
+          : "এই ফিল্টারে কোনো হিসাব পাওয়া যায়নি।";
+        expenseListEl.appendChild(li);
+        return;
+      }
+
+      visible.forEach((entry) => {
+        const isInc = entry.type === "income";
+        const li = document.createElement("li");
+        li.className = "expense-item" + (entry.id === editingId ? " is-editing" : "");
+        const badgeCls = isInc && (entry.category === "Other" || entry.category === "Loans")
+          ? "badge-income-other" : "badge-" + entry.category;
+
+        const info = document.createElement("div");
+        info.className = "expense-info";
+        const n = document.createElement("span"); n.className = "expense-name"; n.textContent = entry.name;
+        const m = document.createElement("div"); m.className = "expense-meta";
+        const b = document.createElement("span"); b.className = "category-badge " + badgeCls; b.textContent = catLabel(entry.category);
+        const d = document.createElement("span"); d.textContent = formatDateBn(entry.date);
+        m.appendChild(b); m.appendChild(d);
+        info.appendChild(n); info.appendChild(m);
+
+        const right = document.createElement("div");
+        right.className = "expense-right";
+        const a = document.createElement("span");
+        a.className = "expense-amount " + (isInc ? "is-income" : "is-expense");
+        a.textContent = (isInc ? "+" : "-") + formatMoney(entry.amount);
+        const eb = document.createElement("button");
+        eb.type = "button"; eb.className = "icon-btn edit-btn"; eb.title = "সংশোধন"; eb.textContent = "✎";
+        eb.addEventListener("click", () => startEdit(entry));
+        const db = document.createElement("button");
+        db.type = "button"; db.className = "icon-btn delete-btn"; db.title = "মুছুন"; db.textContent = "×";
+        db.addEventListener("click", () => deleteExpense(entry.id));
+
+        right.appendChild(a); right.appendChild(eb); right.appendChild(db);
+        li.appendChild(info); li.appendChild(right);
+        expenseListEl.appendChild(li);
+      });
+    }
+
+    const yearlyCardTitle = document.getElementById("yearlyCardTitle");
+    const annualSummaryStrip = document.getElementById("annualSummaryStrip");
+    const yearlyOverviewGrid = document.getElementById("yearlyOverviewGrid");
+    const recNameInput = document.getElementById("recName");
+    const recAmountInput = document.getElementById("recAmount");
+    const recCategorySelect = document.getElementById("recCategory");
+    const addRecurringBtn = document.getElementById("addRecurringBtn");
+    const applyRecurringBtn = document.getElementById("applyRecurringBtn");
+    const recurringListEl = document.getElementById("recurringList");
+
+    const goalNameInput = document.getElementById("goalName");
+    const goalTargetInput = document.getElementById("goalTarget");
+    const goalSavedInput = document.getElementById("goalSaved");
+    const addGoalBtn = document.getElementById("addGoalBtn");
+    const goalsListEl = document.getElementById("goalsList");
+
+    function renderYearlyOverview() {
+      const yr = new Date().getFullYear();
+      yearlyCardTitle.textContent = "📅 " + toBnDigits(yr) + " সালের ১২ মাসের সারসংক্ষেপ";
+      const monthly = [];
+      let maxVal = 1;
+      let yrIncome = 0;
+      let yrExpense = 0;
+
+      for (let m = 1; m <= 12; m++) {
+        const key = yr + "-" + String(m).padStart(2, "0");
+        const items = expenses.filter((i) => getMonthKey(i.date) === key);
+        const inc = items.filter((i) => i.type === "income").reduce((s, i) => s + i.amount, 0);
+        const exp = items.filter((i) => i.type !== "income").reduce((s, i) => s + i.amount, 0);
+        yrIncome += inc;
+        yrExpense += exp;
+        maxVal = Math.max(maxVal, inc, exp);
+        monthly.push({ name: MONTH_NAMES_BN[m - 1], inc, exp, net: inc - exp });
+      }
+
+      const yrNet = yrIncome - yrExpense;
+      annualSummaryStrip.innerHTML = `
+        <div class="annual-stat">
+          <div class="annual-stat-label">বার্ষিক আয়</div>
+          <div class="annual-stat-val pos">${formatMoney(yrIncome)}</div>
+        </div>
+        <div class="annual-stat">
+          <div class="annual-stat-label">বার্ষিক ব্যয়</div>
+          <div class="annual-stat-val neg">${formatMoney(yrExpense)}</div>
+        </div>
+        <div class="annual-stat">
+          <div class="annual-stat-label">বার্ষিক নিট</div>
+          <div class="annual-stat-val ${yrNet >= 0 ? "pos" : "neg"}">${formatMoney(yrNet)}</div>
+        </div>`;
+
+      yearlyOverviewGrid.innerHTML = "";
+      monthly.forEach((m) => {
+        const row = document.createElement("div");
+        row.className = "year-row";
+        row.innerHTML = `
+          <span class="year-month">${m.name}</span>
+          <div class="year-bars">
+            <div class="mini-bar-track"><div class="mini-bar-income" style="width:${((m.inc / maxVal) * 100).toFixed(1)}%"></div></div>
+            <div class="mini-bar-track"><div class="mini-bar-expense" style="width:${((m.exp / maxVal) * 100).toFixed(1)}%"></div></div>
+          </div>
+          <span class="year-net ${m.net >= 0 ? "pos" : "neg"}">${formatMoney(m.net)}</span>`;
+        yearlyOverviewGrid.appendChild(row);
+      });
+    }
+
+    function openEditRecurringModal(bill) {
+      const form = document.createElement("div");
+      form.className = "modal-form";
+
+      const nameInp = document.createElement("input");
+      nameInp.type = "text"; nameInp.value = bill.name; nameInp.placeholder = "বিলের নাম";
+      const amtInp = document.createElement("input");
+      amtInp.type = "number"; amtInp.min = "1"; amtInp.step = "1"; amtInp.value = bill.amount;
+      const catSel = document.createElement("select");
+      fillExpenseCategorySelect(catSel);
+      catSel.value = bill.category;
+
+      const f1 = document.createElement("div"); f1.className = "field";
+      const l1 = document.createElement("label"); l1.textContent = "বিলের নাম";
+      f1.appendChild(l1); f1.appendChild(nameInp);
+
+      const f2 = document.createElement("div"); f2.className = "field";
+      const l2 = document.createElement("label"); l2.textContent = "পরিমাণ (৳)";
+      f2.appendChild(l2); f2.appendChild(amtInp);
+
+      const f3 = document.createElement("div"); f3.className = "field";
+      const l3 = document.createElement("label"); l3.textContent = "খাত";
+      f3.appendChild(l3); f3.appendChild(catSel);
+
+      form.appendChild(f1); form.appendChild(f2); form.appendChild(f3);
+
+      openAppModal({
+        icon: "🔁", iconType: "info", title: "ফিক্সড বিল সংশোধন",
+        text: "মাসিক ফিক্সড বিলের তথ্য পরিবর্তন করুন:", extraEl: form, focusEl: nameInp,
+        confirmText: "সংরক্ষণ করুন",
+        onConfirm: () => {
+          const name = nameInp.value.trim();
+          const amount = parseFloat(amtInp.value);
+          if (!name || !Number.isFinite(amount) || amount <= 0) {
+            showPopupToast("বিলের নাম ও সঠিক পরিমাণ লিখুন।", "error");
+            return false;
+          }
+          bill.name = name;
+          bill.amount = amount;
+          bill.category = catSel.value;
+          writeJson(RECURRING_KEY, recurringBills);
+          renderRecurring();
+          showPopupToast("ফিক্সড বিল আপডেট হয়েছে।", "success");
+        }
+      });
+    }
+
+    function renderRecurring() {
+      recurringListEl.innerHTML = "";
+      if (recurringBills.length === 0) {
+        recurringListEl.innerHTML = '<li class="empty-state">কোনো ফিক্সড বিল সেভ করা নেই।</li>';
+        return;
+      }
+      recurringBills.forEach((b) => {
+        const li = document.createElement("li");
+        li.className = "expense-item";
+
+        const info = document.createElement("div");
+        info.className = "expense-info";
+        const nameEl = document.createElement("span");
+        nameEl.className = "expense-name";
+        nameEl.textContent = b.name;
+        const meta = document.createElement("div");
+        meta.className = "expense-meta";
+        const badge = document.createElement("span");
+        const safeCat = EXPENSE_CATEGORIES.includes(b.category) ? b.category : "Other";
+        badge.className = "category-badge badge-" + safeCat;
+        badge.textContent = catLabel(safeCat);
+        meta.appendChild(badge);
+        info.appendChild(nameEl);
+        info.appendChild(meta);
+
+        const right = document.createElement("div");
+        right.className = "expense-right";
+        const amt = document.createElement("span");
+        amt.className = "expense-amount is-expense";
+        amt.textContent = formatMoney(b.amount);
+        const edit = document.createElement("button");
+        edit.type = "button"; edit.className = "icon-btn edit-btn"; edit.title = "সংশোধন"; edit.textContent = "✎";
+        edit.addEventListener("click", () => openEditRecurringModal(b));
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "icon-btn delete-btn"; del.title = "মুছুন"; del.textContent = "×";
+        del.addEventListener("click", () => {
+          recurringBills = recurringBills.filter((x) => x.id !== b.id);
+          writeJson(RECURRING_KEY, recurringBills);
+          renderRecurring();
+          showPopupToast("ফিক্সড বিল মুছে ফেলা হয়েছে।", "warning");
+        });
+        right.appendChild(amt); right.appendChild(edit); right.appendChild(del);
+        li.appendChild(info); li.appendChild(right);
+        recurringListEl.appendChild(li);
+      });
+    }
+
+    function openEditGoalModal(g) {
+      const form = document.createElement("div");
+      form.className = "modal-form";
+
+      const nameInp = document.createElement("input");
+      nameInp.type = "text"; nameInp.value = g.name;
+      const targetInp = document.createElement("input");
+      targetInp.type = "number"; targetInp.min = "1"; targetInp.step = "100"; targetInp.value = g.target;
+      const savedInp = document.createElement("input");
+      savedInp.type = "number"; savedInp.min = "0"; savedInp.step = "100"; savedInp.value = g.saved;
+
+      const f1 = document.createElement("div"); f1.className = "field";
+      const l1 = document.createElement("label"); l1.textContent = "লক্ষ্যের নাম";
+      f1.appendChild(l1); f1.appendChild(nameInp);
+
+      const f2 = document.createElement("div"); f2.className = "field";
+      const l2 = document.createElement("label"); l2.textContent = "মোট লক্ষ্য (৳)";
+      f2.appendChild(l2); f2.appendChild(targetInp);
+
+      const f3 = document.createElement("div"); f3.className = "field";
+      const l3 = document.createElement("label"); l3.textContent = "বর্তমানে জমা (৳)";
+      f3.appendChild(l3); f3.appendChild(savedInp);
+
+      form.appendChild(f1); form.appendChild(f2); form.appendChild(f3);
+
+      openAppModal({
+        icon: "🎯", iconType: "info", title: "সঞ্চয় লক্ষ্য সংশোধন",
+        text: "লক্ষ্যের নাম বা টাকার পরিমাণ পরিবর্তন করুন:", extraEl: form, focusEl: nameInp,
+        confirmText: "সংরক্ষণ করুন",
+        onConfirm: () => {
+          const name = nameInp.value.trim();
+          const target = parseFloat(targetInp.value);
+          const saved = parseFloat(savedInp.value) || 0;
+          if (!name || !Number.isFinite(target) || target <= 0 || saved < 0) {
+            showPopupToast("সঠিক নাম ও পরিমাণ লিখুন।", "error");
+            return false;
+          }
+          g.name = name;
+          g.target = target;
+          g.saved = saved;
+          writeJson(GOALS_KEY, savingsGoals);
+          renderGoals();
+          showPopupToast("সঞ্চয় লক্ষ্য আপডেট হয়েছে।", "success");
+        }
+      });
+    }
+
+    function renderGoals() {
+      goalsListEl.innerHTML = "";
+      if (savingsGoals.length === 0) {
+        goalsListEl.innerHTML = '<li class="empty-state">এখনও কোনো সঞ্চয় লক্ষ্য যোগ করা হয়নি।</li>';
+        return;
+      }
+      savingsGoals.forEach((g) => {
+        const pct = Math.min(100, g.target > 0 ? (g.saved / g.target) * 100 : 0);
+        const rem = Math.max(0, g.target - g.saved);
+        const li = document.createElement("li");
+        li.className = "expense-item stack";
+
+        const top = document.createElement("div");
+        top.className = "item-top-row";
+        const info = document.createElement("div");
+        info.className = "expense-info";
+        const nameEl = document.createElement("span");
+        nameEl.className = "expense-name";
+        nameEl.textContent = g.name;
+        const meta = document.createElement("div");
+        meta.className = "expense-meta";
+        meta.textContent = `${formatMoney(g.saved)} / ${formatMoney(g.target)} (${toBnDigits(Math.round(pct))}%) • বাকি ${formatMoney(rem)}`;
+        info.appendChild(nameEl); info.appendChild(meta);
+
+        const right = document.createElement("div");
+        right.className = "expense-right";
+        const addBtn = document.createElement("button");
+        addBtn.type = "button"; addBtn.className = "quick-btn"; addBtn.textContent = "+ জমা করুন";
+        addBtn.addEventListener("click", () => {
+          const inp = document.createElement("input");
+          inp.type = "number"; inp.min = "1"; inp.placeholder = "কত টাকা যোগ করবেন?";
+          openAppModal({
+            icon: "🎯", iconType: "info", title: g.name + " — টাকা যোগ",
+            text: "এই লক্ষ্যে নতুন কত টাকা জমা করেছেন?", extraEl: inp, focusEl: inp, confirmText: "যোগ করুন",
+            onConfirm: () => {
+              const v = parseFloat(inp.value);
+              if (!Number.isFinite(v) || v <= 0) { showPopupToast("সঠিক পরিমাণ লিখুন।", "error"); return false; }
+              g.saved += v;
+              writeJson(GOALS_KEY, savingsGoals);
+              renderGoals();
+              showPopupToast("সঞ্চয়ে যোগ হয়েছে: " + formatMoney(v), "success");
+            }
+          });
+        });
+        const edit = document.createElement("button");
+        edit.type = "button"; edit.className = "icon-btn edit-btn"; edit.title = "সংশোধন"; edit.textContent = "✎";
+        edit.addEventListener("click", () => openEditGoalModal(g));
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "icon-btn delete-btn"; del.title = "মুছুন"; del.textContent = "×";
+        del.addEventListener("click", () => {
+          savingsGoals = savingsGoals.filter((x) => x.id !== g.id);
+          writeJson(GOALS_KEY, savingsGoals);
+          renderGoals();
+          showPopupToast("লক্ষ্য মুছে ফেলা হয়েছে।", "warning");
+        });
+        right.appendChild(addBtn); right.appendChild(edit); right.appendChild(del);
+        top.appendChild(info); top.appendChild(right);
+
+        const track = document.createElement("div");
+        track.className = "bar-track";
+        track.innerHTML = `<div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${pct >= 100 ? "#16a34a" : "#2563eb"}"></div>`;
+
+        li.appendChild(top); li.appendChild(track);
+        goalsListEl.appendChild(li);
+      });
+    }
+
+    function renderPlanning() {
+      renderYearlyOverview();
+      renderRecurring();
+      renderGoals();
+    }
+
+    const loanNetAmountEl = document.getElementById("loanNetAmount");
+    const loanTotalLentEl = document.getElementById("loanTotalLent");
+    const loanTotalOweEl = document.getElementById("loanTotalOwe");
+    const loanForm = document.getElementById("loanForm");
+    const loanTypeLentBtn = document.getElementById("loanTypeLentBtn");
+    const loanTypeOweBtn = document.getElementById("loanTypeOweBtn");
+    const loanPersonInput = document.getElementById("loanPerson");
+    const loanAmountInput = document.getElementById("loanAmount");
+    const loanDueDateInput = document.getElementById("loanDueDate");
+    const loanNoteInput = document.getElementById("loanNote");
+    const loanErrorMsg = document.getElementById("loanErrorMsg");
+    const loanSubmitBtn = document.getElementById("loanSubmitBtn");
+    const loanCancelEditBtn = document.getElementById("loanCancelEditBtn");
+    const loansListEl = document.getElementById("loansList");
+
+    function setLoanType(t) {
+      loanType = t === "owe" ? "owe" : "lent";
+      loanTypeLentBtn.className = "type-btn" + (loanType === "lent" ? " active-lent" : "");
+      loanTypeOweBtn.className = "type-btn" + (loanType === "owe" ? " active-owe" : "");
+    }
+
+    function startLoanEdit(loan) {
+      loanEditingId = loan.id;
+      setLoanType(loan.type);
+      loanPersonInput.value = loan.person;
+      loanAmountInput.value = loan.amount;
+      loanDueDateInput.value = loan.dueDate || "";
+      loanNoteInput.value = loan.note || "";
+      loanForm.classList.add("editing");
+      loanCancelEditBtn.classList.add("visible");
+      loanSubmitBtn.textContent = "পরিবর্তন সংরক্ষণ করুন";
+      loanErrorMsg.classList.remove("visible");
+      loanPersonInput.focus();
+      renderLoans();
+    }
+
+    function stopLoanEdit() {
+      loanEditingId = null;
+      loanPersonInput.value = "";
+      loanAmountInput.value = "";
+      loanDueDateInput.value = "";
+      loanNoteInput.value = "";
+      loanForm.classList.remove("editing");
+      loanCancelEditBtn.classList.remove("visible");
+      loanSubmitBtn.textContent = "ঋণ হিসাব যোগ করুন";
+      loanErrorMsg.classList.remove("visible");
+    }
+
+    function renderLoans() {
+      let totalLent = 0, totalOwe = 0;
+      loans.forEach((l) => {
+        const rem = Math.max(0, l.amount - (l.paid || 0));
+        if (l.type === "lent") totalLent += rem;
+        else totalOwe += rem;
+      });
+      loanTotalLentEl.textContent = formatMoney(totalLent);
+      loanTotalOweEl.textContent = formatMoney(totalOwe);
+      loanNetAmountEl.textContent = formatMoney(totalLent - totalOwe);
+
+      loansListEl.innerHTML = "";
+      if (loans.length === 0) {
+        loansListEl.innerHTML = '<li class="empty-state">কোনো ঋণ বা ধারের হিসাব নেই।</li>';
+        return;
+      }
+
+      loans.forEach((l) => {
+        const paid = l.paid || 0;
+        const rem = Math.max(0, l.amount - paid);
+        const pct = Math.min(100, l.amount > 0 ? (paid / l.amount) * 100 : 0);
+        const isSettled = rem <= 0;
+
+        const li = document.createElement("li");
+        li.className = "expense-item stack" + (l.id === loanEditingId ? " is-editing" : "");
+
+        const top = document.createElement("div");
+        top.className = "item-top-row";
+        const info = document.createElement("div");
+        info.className = "expense-info";
+        const nameEl = document.createElement("span");
+        nameEl.className = "expense-name";
+        nameEl.textContent = l.person + (l.note ? " — " + l.note : "");
+        const meta = document.createElement("div");
+        meta.className = "expense-meta";
+        const badge = document.createElement("span");
+        badge.className = "category-badge " + (isSettled ? "badge-paid" : (l.type === "lent" ? "badge-asset" : "badge-owe"));
+        badge.textContent = isSettled ? "পরিশোধিত" : (l.type === "lent" ? "পাওনা" : "দেনা");
+        meta.appendChild(badge);
+        if (l.dueDate) {
+          const due = document.createElement("span");
+          due.textContent = "তারিখ: " + formatDateBn(l.dueDate);
+          meta.appendChild(due);
+        }
+        const st = document.createElement("span");
+        st.textContent = `বাকি: ${formatMoney(rem)} / মোট ${formatMoney(l.amount)}`;
+        meta.appendChild(st);
+        info.appendChild(nameEl); info.appendChild(meta);
+
+        const right = document.createElement("div");
+        right.className = "expense-right";
+        if (!isSettled) {
+          const payBtn = document.createElement("button");
+          payBtn.type = "button"; payBtn.className = "quick-btn"; payBtn.textContent = "কিস্তি / শোধ";
+          payBtn.addEventListener("click", () => {
+            const inp = document.createElement("input");
+            inp.type = "number"; inp.min = "1"; inp.max = String(rem); inp.placeholder = "সর্বোচ্চ " + rem;
+            openAppModal({
+              icon: "🤝", iconType: "info", title: l.person + " — পরিশোধ",
+              text: "কত টাকা পরিশোধ হয়েছে বা ফেরত পেয়েছেন?", extraEl: inp, focusEl: inp, confirmText: "সংরক্ষণ করুন",
+              onConfirm: () => {
+                const v = parseFloat(inp.value);
+                if (!Number.isFinite(v) || v <= 0) { showPopupToast("সঠিক পরিমাণ লিখুন।", "error"); return false; }
+                l.paid = Math.min(l.amount, (l.paid || 0) + v);
+                writeJson(LOANS_KEY, loans);
+                renderLoans();
+                showPopupToast("পরিশোধ আপডেট হয়েছে: " + formatMoney(v), "success");
+              }
+            });
+          });
+          right.appendChild(payBtn);
+        }
+        const edit = document.createElement("button");
+        edit.type = "button"; edit.className = "icon-btn edit-btn"; edit.title = "সংশোধন"; edit.textContent = "✎";
+        edit.addEventListener("click", () => startLoanEdit(l));
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "icon-btn delete-btn"; del.title = "মুছুন"; del.textContent = "×";
+        del.addEventListener("click", () => {
+          if (loanEditingId === l.id) stopLoanEdit();
+          loans = loans.filter((x) => x.id !== l.id);
+          writeJson(LOANS_KEY, loans);
+          renderLoans();
+          showPopupToast("ঋণ হিসাব মুছে ফেলা হয়েছে।", "warning");
+        });
+        right.appendChild(edit); right.appendChild(del);
+        top.appendChild(info); top.appendChild(right);
+
+        const track = document.createElement("div");
+        track.className = "bar-track";
+        track.innerHTML = `<div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${isSettled ? "#16a34a" : "#7c3aed"}"></div>`;
+        li.appendChild(top); li.appendChild(track);
+        loansListEl.appendChild(li);
+      });
+    }
+
+    const netWorthAmountEl = document.getElementById("netWorthAmount");
+    const totalAssetsAmountEl = document.getElementById("totalAssetsAmount");
+    const totalLiabilitiesAmountEl = document.getElementById("totalLiabilitiesAmount");
+    const assetsSubtotalLabel = document.getElementById("assetsSubtotalLabel");
+    const liabilitiesSubtotalLabel = document.getElementById("liabilitiesSubtotalLabel");
+    const nwForm = document.getElementById("nwForm");
+    const nwTypeAssetBtn = document.getElementById("nwTypeAssetBtn");
+    const nwTypeLiabilityBtn = document.getElementById("nwTypeLiabilityBtn");
+    const nwNameLabel = document.getElementById("nwNameLabel");
+    const nwNameInput = document.getElementById("nwName");
+    const nwAmountInput = document.getElementById("nwAmount");
+    const nwCategorySelect = document.getElementById("nwCategory");
+    const nwErrorMsg = document.getElementById("nwErrorMsg");
+    const nwSubmitBtn = document.getElementById("nwSubmitBtn");
+    const nwCancelEditBtn = document.getElementById("nwCancelEditBtn");
+    const assetsListEl = document.getElementById("assetsList");
+    const liabilitiesListEl = document.getElementById("liabilitiesList");
+    const nwFooterActionsEl = document.getElementById("nwFooterActions");
+    const exportNwCsvBtn = document.getElementById("exportNwCsvBtn");
+
+    function setNwType(type, preferred) {
+      nwType = type === "liability" ? "liability" : "asset";
+      const list = nwType === "liability" ? LIABILITY_CATEGORIES : ASSET_CATEGORIES;
+      nwCategorySelect.innerHTML = "";
+      list.forEach((c) => {
+        const o = document.createElement("option");
+        o.value = c; o.textContent = catLabel(c);
+        nwCategorySelect.appendChild(o);
+      });
+      if (preferred && list.includes(preferred)) nwCategorySelect.value = preferred;
+      if (nwType === "liability") {
+        nwTypeAssetBtn.className = "type-btn";
+        nwTypeLiabilityBtn.className = "type-btn active-liability";
+        nwNameLabel.textContent = "দায় / দেনার নাম";
+        nwSubmitBtn.classList.remove("income-mode");
+        nwSubmitBtn.textContent = nwEditingId !== null ? "পরিবর্তন সংরক্ষণ করুন" : "দায় যোগ করুন";
+      } else {
+        nwTypeAssetBtn.className = "type-btn active-asset";
+        nwTypeLiabilityBtn.className = "type-btn";
+        nwNameLabel.textContent = "সম্পদের নাম";
+        nwSubmitBtn.classList.add("income-mode");
+        nwSubmitBtn.textContent = nwEditingId !== null ? "পরিবর্তন সংরক্ষণ করুন" : "সম্পদ যোগ করুন";
+      }
+    }
+
+    function startNwEdit(item) {
+      nwEditingId = item.id;
+      setNwType(item.type, item.category);
+      nwNameInput.value = item.name;
+      nwAmountInput.value = item.amount;
+      nwCancelEditBtn.classList.add("visible");
+      nwForm.classList.add("editing");
+      nwErrorMsg.classList.remove("visible");
+      nwNameInput.focus();
+      renderNetWorth();
+    }
+
+    function stopNwEdit() {
+      nwEditingId = null;
+      nwNameInput.value = "";
+      nwAmountInput.value = "";
+      nwCancelEditBtn.classList.remove("visible");
+      nwForm.classList.remove("editing");
+      setNwType(nwType);
+      nwErrorMsg.classList.remove("visible");
+    }
+
+    function buildNwList(targetEl, items, emptyText) {
+      targetEl.innerHTML = "";
+      if (items.length === 0) {
+        targetEl.innerHTML = `<li class="empty-state">${emptyText}</li>`;
+        return;
+      }
+      items.forEach((item) => {
+        const isAsset = item.type === "asset";
+        const li = document.createElement("li");
+        li.className = "expense-item" + (item.id === nwEditingId ? " is-editing" : "");
+        const info = document.createElement("div");
+        info.className = "expense-info";
+        const n = document.createElement("span"); n.className = "expense-name"; n.textContent = item.name;
+        const m = document.createElement("div"); m.className = "expense-meta";
+        const b = document.createElement("span");
+        b.className = "category-badge " + (isAsset ? "badge-asset" : "badge-liability");
+        b.textContent = catLabel(item.category);
+        m.appendChild(b); info.appendChild(n); info.appendChild(m);
+
+        const right = document.createElement("div"); right.className = "expense-right";
+        const a = document.createElement("span");
+        a.className = "expense-amount " + (isAsset ? "is-income" : "is-expense");
+        a.textContent = formatMoney(item.amount);
+        const eb = document.createElement("button");
+        eb.type = "button"; eb.className = "icon-btn edit-btn"; eb.title = "সংশোধন"; eb.textContent = "✎";
+        eb.addEventListener("click", () => startNwEdit(item));
+        const db = document.createElement("button");
+        db.type = "button"; db.className = "icon-btn delete-btn"; db.title = "মুছুন"; db.textContent = "×";
+        db.addEventListener("click", () => {
+          if (nwEditingId === item.id) stopNwEdit();
+          netWorthItems = netWorthItems.filter((x) => x.id !== item.id);
+          writeJson(NETWORTH_KEY, netWorthItems);
+          renderNetWorth();
+          showPopupToast("তথ্যটি মুছে ফেলা হয়েছে।", "warning");
+        });
+        right.appendChild(a); right.appendChild(eb); right.appendChild(db);
+        li.appendChild(info); li.appendChild(right);
+        targetEl.appendChild(li);
+      });
+    }
+
+    function renderNetWorth() {
+      const assets = netWorthItems.filter((i) => i.type === "asset");
+      const liabs = netWorthItems.filter((i) => i.type === "liability");
+      const ta = assets.reduce((s, i) => s + i.amount, 0);
+      const tl = liabs.reduce((s, i) => s + i.amount, 0);
+      netWorthAmountEl.textContent = formatMoney(ta - tl);
+      totalAssetsAmountEl.textContent = formatMoney(ta);
+      totalLiabilitiesAmountEl.textContent = formatMoney(tl);
+      assetsSubtotalLabel.textContent = formatMoney(ta);
+      liabilitiesSubtotalLabel.textContent = formatMoney(tl);
+      nwFooterActionsEl.classList.toggle("visible", netWorthItems.length > 0);
+      buildNwList(assetsListEl, assets, "এখনও কোনো সম্পদ যোগ করা হয়নি।");
+      buildNwList(liabilitiesListEl, liabs, "এখনও কোনো দায় যোগ করা হয়নি।");
+    }
+
+    const backupJsonBtn = document.getElementById("backupJsonBtn");
+    const restoreJsonBtn = document.getElementById("restoreJsonBtn");
+    const restoreFileInput = document.getElementById("restoreFileInput");
+
+    exportCsvBtn.addEventListener("click", () => {
+      const target = activeMonth === "All" ? expenses : expenses.filter((i) => getMonthKey(i.date) === activeMonth);
+      if (target.length === 0) return;
+      const rows = target.map((i) => [
+        escapeCsvCell(i.date), escapeCsvCell(i.type === "income" ? "আয়" : "ব্যয়"),
+        escapeCsvCell(i.name), escapeCsvCell(catLabel(i.category)), escapeCsvCell(i.amount.toFixed(2))
+      ].join(","));
+      const blob = new Blob(["\uFEFF" + ["তারিখ,ধরন,বিবরণ,খাত,পরিমাণ (টাকা)", ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "budget-khata-" + (activeMonth === "All" ? getTodayISO() : activeMonth) + ".csv";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showPopupToast(toBnDigits(target.length) + "টি হিসাব CSV ফাইলে ডাউনলোড হয়েছে।", "success");
+    });
+
+    exportNwCsvBtn.addEventListener("click", () => {
+      if (netWorthItems.length === 0) return;
+      const rows = netWorthItems.map((i) => [
+        escapeCsvCell(i.type === "asset" ? "সম্পদ" : "দায়"),
+        escapeCsvCell(i.name), escapeCsvCell(catLabel(i.category)), escapeCsvCell(i.amount.toFixed(2))
+      ].join(","));
+      const blob = new Blob(["\uFEFF" + ["ধরন,নাম,খাত,মূল্য (টাকা)", ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "shompod-day-" + getTodayISO() + ".csv";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showPopupToast("সম্পদ-দায় CSV ডাউনলোড হয়েছে।", "success");
+    });
+
+    backupJsonBtn.addEventListener("click", () => {
+      const payload = {
+        version: 3,
+        exportedAt: new Date().toISOString(),
+        budgetLimit,
+        monthlyBudgets,
+        theme: document.body.classList.contains("dark") ? "dark" : "light",
+        expenses, netWorthItems, recurringBills, savingsGoals, loans
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "budget-backup-" + getTodayISO() + ".json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showPopupToast("সম্পূর্ণ ব্যাকআপ ফাইল ডাউনলোড হয়েছে!", "success");
+    });
+
+    restoreJsonBtn.addEventListener("click", () => restoreFileInput.click());
+    restoreFileInput.addEventListener("change", () => {
+      const file = restoreFileInput.files && restoreFileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const d = JSON.parse(String(ev.target.result || ""));
+          if (!d || typeof d !== "object") throw new Error("Invalid");
+          if (Array.isArray(d.expenses)) {
+            expenses = sanitizeExpenses(d.expenses);
+            writeJson(EXPENSES_KEY, expenses);
+          }
+          if (Array.isArray(d.netWorthItems)) {
+            netWorthItems = sanitizeNetWorth(d.netWorthItems);
+            writeJson(NETWORTH_KEY, netWorthItems);
+          }
+          if (Array.isArray(d.recurringBills)) {
+            recurringBills = sanitizeRecurring(d.recurringBills);
+            writeJson(RECURRING_KEY, recurringBills);
+          }
+          if (Array.isArray(d.savingsGoals)) {
+            savingsGoals = sanitizeGoals(d.savingsGoals);
+            writeJson(GOALS_KEY, savingsGoals);
+          }
+          if (Array.isArray(d.loans)) {
+            loans = sanitizeLoans(d.loans);
+            writeJson(LOANS_KEY, loans);
+          }
+          if (d.monthlyBudgets && typeof d.monthlyBudgets === "object") {
+            monthlyBudgets = sanitizeMonthlyBudgets(d.monthlyBudgets);
+            writeJson(MONTHLY_BUDGETS_KEY, monthlyBudgets);
+          }
+          if (typeof d.budgetLimit === "number" && d.budgetLimit >= 0) {
+            budgetLimit = d.budgetLimit;
+            writeStr(BUDGET_KEY, String(budgetLimit));
+          }
+          if (d.theme === "dark" || d.theme === "light") {
+            applyTheme(d.theme);
+            writeStr(THEME_KEY, d.theme);
+          }
+          stopEdit(); stopNwEdit(); stopLoanEdit();
+          render(); renderPlanning(); renderLoans(); renderNetWorth();
+          showPopupToast("সব ডেটা সফলভাবে রিস্টোর হয়েছে!", "success");
+        } catch (err) {
+          showPopupToast("সঠিক JSON ব্যাকআপ ফাইল নির্বাচন করুন।", "error");
+        } finally {
+          restoreFileInput.value = "";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      const next = document.body.classList.contains("dark") ? "light" : "dark";
+      applyTheme(next); writeStr(THEME_KEY, next);
+    });
+    printReportBtn.addEventListener("click", () => window.print());
+
+    typeExpenseBtn.addEventListener("click", () => setEntryType("expense"));
+    typeIncomeBtn.addEventListener("click", () => setEntryType("income"));
+
+    expenseForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = itemNameInput.value.trim();
+      const amount = parseFloat(itemAmountInput.value);
+      const category = itemCategorySelect.value;
+      const date = itemDateInput.value || getTodayISO();
+      if (!name) { errorMsg.textContent = "অনুগ্রহ করে বিবরণ লিখুন।"; errorMsg.classList.add("visible"); itemNameInput.focus(); return; }
+      if (Number.isNaN(amount) || amount <= 0) { errorMsg.textContent = "অনুগ্রহ করে ০-এর বেশি পরিমাণ লিখুন।"; errorMsg.classList.add("visible"); itemAmountInput.focus(); return; }
+      errorMsg.classList.remove("visible");
+
+      const activeLimit = getActiveBudgetLimit();
+      const prevLevel = getBudgetAlertLevel(getSpentForCurrentMonth(), activeLimit);
+
+      if (editingId !== null) {
+        expenses = expenses.map((i) => i.id === editingId ? { id: i.id, type: entryType, name, amount, category, date } : i);
+        writeJson(EXPENSES_KEY, expenses); stopEdit(); showPopupToast("হিসাব আপডেট হয়েছে।", "success");
+      } else {
+        expenses.unshift({ id: makeId(), type: entryType, name, amount, category, date });
+        writeJson(EXPENSES_KEY, expenses); itemNameInput.value = ""; itemAmountInput.value = ""; itemNameInput.focus();
+        showPopupToast((entryType === "income" ? "আয় যোগ হয়েছে: " : "ব্যয় যোগ হয়েছে: ") + formatMoney(amount), "success");
+      }
+      render();
+
+      if (entryType === "expense" && activeLimit > 0) {
+        const newSpent = getSpentForCurrentMonth();
+        const newLevel = getBudgetAlertLevel(newSpent, activeLimit);
+        const pct = (newSpent / activeLimit) * 100;
+        if (newLevel === "over" && prevLevel !== "over") {
+          openAppModal({
+            icon: "🚨", iconType: "danger", title: "বাজেট সীমা অতিক্রম করেছে!",
+            text: "মোট খরচ (" + formatMoney(newSpent) + ") নির্ধারিত বাজেট (" + formatMoney(activeLimit) + ") ছাড়িয়ে গেছে।",
+            confirmText: "বুঝেছি", showCancel: false
+          });
+        } else if (newLevel === "warn" && prevLevel === "") {
+          openAppModal({
+            icon: "⚠️", iconType: "warning", title: "বাজেটের ৮০% খরচ হয়ে গেছে",
+            text: "আপনি ইতিমধ্যেই বাজেটের " + toBnDigits(Math.round(pct)) + "% খরচ করেছেন।",
+            confirmText: "ঠিক আছে", showCancel: false
+          });
+        }
+      }
+    });
+
+    cancelEditBtn.addEventListener("click", () => { stopEdit(); render(); });
+
+    budgetLimitInput.addEventListener("input", () => {
+      const raw = budgetLimitInput.value.trim();
+      if (activeMonth === "All") {
+        const v = parseFloat(raw);
+        budgetLimit = Number.isFinite(v) && v > 0 ? v : 0;
+        writeStr(BUDGET_KEY, String(budgetLimit));
+      } else {
+        if (raw === "") {
+          delete monthlyBudgets[activeMonth];
+        } else {
+          const v = parseFloat(raw);
+          monthlyBudgets[activeMonth] = Number.isFinite(v) && v > 0 ? v : 0;
+        }
+        writeJson(MONTHLY_BUDGETS_KEY, monthlyBudgets);
+      }
+      render();
+    });
+
+    monthFilterSelect.addEventListener("change", () => { activeMonth = monthFilterSelect.value; render(); });
+    categoryFilterSelect.addEventListener("change", () => { activeFilter = categoryFilterSelect.value; render(); });
+    searchInput.addEventListener("input", () => { searchQuery = searchInput.value; render(); });
+    searchClearBtn.addEventListener("click", () => { searchQuery = ""; searchInput.value = ""; searchInput.focus(); render(); });
+
+    clearAllBtn.addEventListener("click", () => {
+      openAppModal({
+        icon: "🗑️", iconType: "danger", title: "সব লেনদেন মুছে ফেলবেন?",
+        text: "আপনার সংরক্ষিত সব আয়-ব্যয়ের হিসাব মুছে যাবে। আগে চাইলে ব্যাকআপ ডাউনলোড করে নিন।",
+        confirmText: "হ্যাঁ, সব মুছুন", cancelText: "না, থাকুক", danger: true,
+        onConfirm: () => {
+          expenses = []; writeJson(EXPENSES_KEY, expenses); stopEdit(); render();
+          showPopupToast("সব লেনদেন মুছে ফেলা হয়েছে।", "warning");
+        }
+      });
+    });
+
+    addRecurringBtn.addEventListener("click", () => {
+      const name = recNameInput.value.trim();
+      const amount = parseFloat(recAmountInput.value);
+      const category = recCategorySelect.value;
+      if (!name || !Number.isFinite(amount) || amount <= 0) {
+        showPopupToast("বিলের নাম ও সঠিক পরিমাণ লিখুন।", "error"); return;
+      }
+      recurringBills.push({ id: makeId(), name, amount, category });
+      writeJson(RECURRING_KEY, recurringBills);
+      recNameInput.value = ""; recAmountInput.value = "";
+      renderRecurring();
+      showPopupToast("ফিক্সড বিল সেভ হয়েছে।", "success");
+    });
+
+    applyRecurringBtn.addEventListener("click", () => {
+      if (recurringBills.length === 0) {
+        showPopupToast("আগে অন্তত একটি ফিক্সড বিল যোগ করুন।", "warning"); return;
+      }
+      const dateStr = activeMonth === "All" ? getTodayISO() : activeMonth + "-01";
+      recurringBills.forEach((b) => {
+        expenses.unshift({ id: makeId(), type: "expense", name: b.name, amount: b.amount, category: b.category, date: dateStr });
+      });
+      writeJson(EXPENSES_KEY, expenses);
+      render();
+      renderYearlyOverview();
+      showPopupToast(toBnDigits(recurringBills.length) + "টি ফিক্সড বিল আয়-ব্যয়ে যোগ হয়েছে!", "success");
+    });
+
+    addGoalBtn.addEventListener("click", () => {
+      const name = goalNameInput.value.trim();
+      const target = parseFloat(goalTargetInput.value);
+      const saved = parseFloat(goalSavedInput.value) || 0;
+      if (!name || !Number.isFinite(target) || target <= 0 || saved < 0) {
+        showPopupToast("লক্ষ্যের নাম ও সঠিক পরিমাণ লিখুন।", "error"); return;
+      }
+      savingsGoals.unshift({ id: makeId(), name, target, saved });
+      writeJson(GOALS_KEY, savingsGoals);
+      goalNameInput.value = ""; goalTargetInput.value = ""; goalSavedInput.value = "";
+      renderGoals();
+      showPopupToast("সঞ্চয় লক্ষ্য যোগ হয়েছে!", "success");
+    });
+
+    loanTypeLentBtn.addEventListener("click", () => setLoanType("lent"));
+    loanTypeOweBtn.addEventListener("click", () => setLoanType("owe"));
+    loanCancelEditBtn.addEventListener("click", () => { stopLoanEdit(); renderLoans(); });
+
+    loanForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const person = loanPersonInput.value.trim();
+      const amount = parseFloat(loanAmountInput.value);
+      const dueDate = loanDueDateInput.value;
+      const note = loanNoteInput.value.trim();
+      if (!person) { loanErrorMsg.textContent = "ব্যক্তি বা প্রতিষ্ঠানের নাম লিখুন।"; loanErrorMsg.classList.add("visible"); return; }
+      if (!Number.isFinite(amount) || amount <= 0) { loanErrorMsg.textContent = "০-এর বেশি সঠিক পরিমাণ লিখুন।"; loanErrorMsg.classList.add("visible"); return; }
+      loanErrorMsg.classList.remove("visible");
+
+      if (loanEditingId !== null) {
+        loans = loans.map((l) => l.id === loanEditingId
+          ? { id: l.id, type: loanType, person, amount, paid: Math.min(amount, l.paid || 0), dueDate, note }
+          : l);
+        writeJson(LOANS_KEY, loans);
+        stopLoanEdit();
+        showPopupToast("ঋণ হিসাব আপডেট হয়েছে।", "success");
+      } else {
+        loans.unshift({
+          id: makeId(), type: loanType, person, amount, paid: 0, dueDate, note
+        });
+        writeJson(LOANS_KEY, loans);
+        loanPersonInput.value = ""; loanAmountInput.value = ""; loanDueDateInput.value = ""; loanNoteInput.value = "";
+        showPopupToast("ঋণ হিসাব যোগ হয়েছে!", "success");
+      }
+      renderLoans();
+    });
+
+    nwTypeAssetBtn.addEventListener("click", () => setNwType("asset"));
+    nwTypeLiabilityBtn.addEventListener("click", () => setNwType("liability"));
+
+    nwForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = nwNameInput.value.trim();
+      const amount = parseFloat(nwAmountInput.value);
+      const category = nwCategorySelect.value;
+      if (!name) { nwErrorMsg.textContent = "অনুগ্রহ করে নাম লিখুন।"; nwErrorMsg.classList.add("visible"); return; }
+      if (!Number.isFinite(amount) || amount <= 0) { nwErrorMsg.textContent = "০-এর বেশি সঠিক পরিমাণ লিখুন।"; nwErrorMsg.classList.add("visible"); return; }
+      nwErrorMsg.classList.remove("visible");
+      if (nwEditingId !== null) {
+        netWorthItems = netWorthItems.map((i) => i.id === nwEditingId ? { id: i.id, type: nwType, name, amount, category } : i);
+        writeJson(NETWORTH_KEY, netWorthItems); stopNwEdit(); showPopupToast("তথ্য আপডেট হয়েছে।", "success");
+      } else {
+        netWorthItems.unshift({ id: makeId(), type: nwType, name, amount, category });
+        writeJson(NETWORTH_KEY, netWorthItems); nwNameInput.value = ""; nwAmountInput.value = ""; nwNameInput.focus();
+        showPopupToast((nwType === "liability" ? "দায় যোগ হয়েছে: " : "সম্পদ যোগ হয়েছে: ") + formatMoney(amount), "success");
+      }
+      renderNetWorth();
+    });
+
+    nwCancelEditBtn.addEventListener("click", () => { stopNwEdit(); renderNetWorth(); });
+
+    applyTheme(readStr(THEME_KEY, "light"));
+    updatePinButtonUI();
+    itemDateInput.value = getTodayISO();
+    populateFilterCategories();
+    fillExpenseCategorySelect(recCategorySelect);
+    setEntryType("expense");
+    setNwType("asset");
+    setLoanType("lent");
+    render();
+    renderPlanning();
+    renderLoans();
+    renderNetWorth();
+
+    if (savedPin) {
+      lockScreenEl.classList.add("visible");
+      unlockPinInput.focus();
+    }
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
