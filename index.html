@@ -174,11 +174,30 @@
 
     .month-select {
       width: auto;
-      min-width: 155px;
+      min-width: 145px;
       padding: 7px 10px;
       font-size: 0.86rem;
       border-radius: 8px;
     }
+
+    .month-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .month-nav-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
 
     .total-card {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
@@ -264,8 +283,14 @@
       font-weight: 600;
     }
 
+    .budget-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .budget-input {
-      width: 128px;
+      width: 118px;
       padding: 6px 8px;
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.35);
@@ -284,6 +309,42 @@
       background: rgba(255, 255, 255, 0.24);
       box-shadow: none;
     }
+    .budget-input:disabled {
+      opacity: 0.78;
+      background: rgba(15, 23, 42, 0.28);
+      border-style: dashed;
+      cursor: not-allowed;
+    }
+
+    .budget-lock-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .budget-lock-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .budget-lock-btn.is-locked {
+      background: rgba(254, 240, 138, 0.24);
+      border-color: #fde047;
+    }
+
+    .budget-lock-hint {
+      font-size: 0.7rem;
+      color: #fef08a;
+      font-weight: 600;
+      display: none;
+    }
+    .budget-lock-hint.visible { display: block; }
 
     .budget-progress-wrap { margin-top: 14px; }
 
@@ -553,7 +614,15 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      padding: 5px 6px;
+      margin: -2px -6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
     }
+
+    .breakdown-row:hover { background: #e2e8f0; }
+    .breakdown-row.is-active-filter { background: #dbeafe; }
 
     .breakdown-row-header {
       display: flex;
@@ -1052,9 +1121,25 @@
       gap: 10px;
     }
 
+    .backup-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .backup-label {
       font-size: 0.8rem;
       color: #64748b;
+      font-weight: 600;
+    }
+
+    .backup-status {
+      font-size: 0.74rem;
+      color: #64748b;
+    }
+
+    .backup-status.is-stale {
+      color: #b45309;
       font-weight: 600;
     }
 
@@ -1065,6 +1150,17 @@
     }
 
     .backup-input-hidden { display: none; }
+    .install-btn-hidden { display: none !important; }
+
+    .badge-overdue {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .overdue-text {
+      color: #dc2626;
+      font-weight: 600;
+    }
 
     .lock-screen {
       position: fixed;
@@ -1099,6 +1195,53 @@
       margin: 14px 0 10px;
     }
 
+    .lock-bio-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .lock-bio-wrap.visible { display: flex; }
+
+    .lock-bio-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #2563eb;
+      border-radius: 11px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .lock-bio-btn:hover { background: #dbeafe; }
+    .lock-bio-btn:active { transform: scale(0.99); }
+
+    .lock-divider {
+      font-size: 0.76rem;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 2px 0 -4px;
+    }
+
+    .lock-divider::before,
+    .lock-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #cbd5e1;
+    }
+
     .popup-toast {
       position: fixed;
       top: 18px;
@@ -1108,7 +1251,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 12px 18px;
+      padding: 11px 16px;
       background: #0f172a;
       color: #ffffff;
       border-radius: 999px;
@@ -1118,7 +1261,7 @@
       opacity: 0;
       pointer-events: none;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-      max-width: calc(100vw - 28px);
+      max-width: calc(100vw - 24px);
     }
 
     .popup-toast.visible {
@@ -1126,9 +1269,29 @@
       opacity: 1;
     }
 
+    .popup-toast.visible.has-action { pointer-events: auto; }
+
     .popup-toast.is-success { background: #14532d; }
     .popup-toast.is-warning { background: #92400e; }
     .popup-toast.is-error { background: #991b1b; }
+
+    .toast-action-btn {
+      display: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .toast-action-btn:hover { background: rgba(255, 255, 255, 0.3); }
+    .popup-toast.has-action .toast-action-btn { display: inline-block; }
 
     .toast-check { width: 22px; height: 22px; flex-shrink: 0; }
     .toast-check path { stroke-dasharray: 36; stroke-dashoffset: 36; }
@@ -1185,6 +1348,57 @@
       gap: 10px;
       text-align: left;
     }
+
+    .modal-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .modal-check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #2563eb;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .modal-menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-menu-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .modal-menu-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+    .modal-menu-btn.is-danger { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+    .modal-menu-btn.is-danger:hover { background: #fee2e2; }
 
     .modal-actions { display: flex; justify-content: center; gap: 10px; }
 
@@ -1297,9 +1511,24 @@
     body.dark .year-net.pos,
     body.dark .annual-stat-val.pos { color: #86efac; }
     body.dark .secondary-btn,
+    body.dark .month-nav-btn,
     body.dark button.cancel-edit-btn,
     body.dark .quick-btn,
-    body.dark .modal-btn-cancel { background: #0f172a; border-color: #475569; color: #e2e8f0; }
+    body.dark .modal-btn-cancel,
+    body.dark .modal-menu-btn { background: #0f172a; border-color: #475569; color: #e2e8f0; }
+    body.dark .modal-menu-btn:hover { background: #1e293b; border-color: #60a5fa; }
+    body.dark .modal-menu-btn.is-danger { background: #450a0a; border-color: #7f1d1d; color: #fca5a5; }
+    body.dark .modal-check-row { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+    body.dark .breakdown-row:hover { background: #1e293b; }
+    body.dark .breakdown-row.is-active-filter { background: #172554; }
+    body.dark .backup-status { color: #94a3b8; }
+    body.dark .backup-status.is-stale { color: #fbbf24; }
+    body.dark .overdue-text { color: #fca5a5; }
+    body.dark .lock-bio-btn { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+    body.dark .lock-bio-btn:hover { background: #1e3a8a; }
+    body.dark .lock-divider { color: #94a3b8; }
+    body.dark .lock-divider::before,
+    body.dark .lock-divider::after { background: #334155; }
     body.dark .modal-card,
     body.dark .lock-card { background: #1e293b; color: #e2e8f0; }
     body.dark .modal-title { color: #f8fafc; }
@@ -1318,11 +1547,12 @@
       body.is-app-locked .lock-card { box-shadow: none; border: 1px solid #cbd5e1; }
       body.is-app-locked #unlockPinInput,
       body.is-app-locked #unlockBtn,
-      body.is-app-locked #unlockErrorMsg { display: none !important; }
+      body.is-app-locked #unlockErrorMsg,
+      body.is-app-locked #lockBioWrap { display: none !important; }
       .app-container { box-shadow: none; max-width: 100%; padding: 12px; }
       .header-actions, .view-tabs, .expense-form, .search-wrap, .footer-actions,
       .backup-bar, .icon-btn, .quick-btn, .popup-toast, .modal-backdrop, .lock-screen,
-      .budget-input-wrap, #printReportBtn, #overviewYearFilter { display: none !important; }
+      .budget-input-wrap, #printReportBtn, #overviewYearFilter, .month-nav-btn { display: none !important; }
       .view-panel { display: block !important; page-break-inside: avoid; margin-bottom: 18px; }
       .total-card, .nw-card, .loan-card { background: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #cbd5e1; }
       .split-value.income-val, .split-value.expense-val { color: #0f172a !important; }
@@ -1341,6 +1571,7 @@
       .annual-summary-strip { grid-template-columns: 1fr; }
     }
   </style>
+  <meta name="description" content="দৈনন্দিন আয়, ব্যয়, মাসভিত্তিক বাজেট, ইউটিলিটি বিল, সঞ্চয় লক্ষ্যমাত্রা, ঋণ খাতা এবং সম্পদ ও দায়ের সম্পূর্ণ অফলাইন বাংলা PWA হিসাব অ্যাপ।">
   <meta name="theme-color" content="#2563eb">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1351,12 +1582,16 @@
   <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
-  <div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-label="পিন লক">
+  <div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-label="পিন ও বায়োমেট্রিক লক">
     <div class="lock-card">
       <div class="brand-icon" aria-hidden="true">🔒</div>
       <h2>অ্যাপ লক করা আছে</h2>
-      <p style="font-size:0.86rem; color:#64748b; margin-top:4px;">খোলার জন্য আপনার ৪ সংখ্যার পিন দিন</p>
-      <input type="password" inputmode="numeric" maxlength="4" id="unlockPinInput" class="lock-pin-input" placeholder="••••">
+      <p id="lockScreenDesc" style="font-size:0.86rem; color:#64748b; margin-top:4px;">খোলার জন্য আপনার ৪ সংখ্যার পিন দিন</p>
+      <div class="lock-bio-wrap" id="lockBioWrap">
+        <button type="button" class="lock-bio-btn" id="unlockBioBtn">👆 ফিঙ্গারপ্রিন্ট / ফেস লক দিয়ে খুলুন</button>
+        <div class="lock-divider">অথবা ৪ সংখ্যার পিন দিন</div>
+      </div>
+      <input type="password" inputmode="numeric" maxlength="4" id="unlockPinInput" class="lock-pin-input" placeholder="••••" aria-label="৪ সংখ্যার পিন">
       <div class="error-msg" id="unlockErrorMsg" role="alert"></div>
       <button type="button" class="add-btn primary-mode" id="unlockBtn" style="width:100%;">খুলুন</button>
     </div>
@@ -1374,25 +1609,28 @@
       <h1>আয়-ব্যয় ও বাজেট খাতা</h1>
       <p>দৈনন্দিন হিসাব, মাসিক বাজেট, সঞ্চয়, ঋণ, সম্পদ ও দায়</p>
       <div class="header-actions">
-        <button type="button" class="header-icon-btn" id="pinSetupBtn" title="পিন লক সেটিংস" aria-label="পিন লক সেটিংস">🔓</button>
+        <button type="button" class="header-icon-btn install-btn-hidden" id="installAppBtn" title="অ্যাপ ইনস্টল করুন" aria-label="অ্যাপ ইনস্টল করুন">📲</button>
+        <button type="button" class="header-icon-btn" id="pinSetupBtn" title="পিন ও বায়োমেট্রিক লক সেটিংস" aria-label="পিন ও বায়োমেট্রিক লক সেটিংস">🔓</button>
         <button type="button" class="header-icon-btn" id="themeToggle" title="ডার্ক মোড চালু করুন" aria-label="ডার্ক মোড চালু করুন">🌙</button>
       </div>
     </header>
 
-    <nav class="view-tabs" aria-label="অ্যাপের বিভাগ">
-      <button type="button" class="view-tab active" id="tabCashflow"><span class="tab-icon" aria-hidden="true">💰</span><span>আয়-ব্যয়</span></button>
-      <button type="button" class="view-tab" id="tabPlanning"><span class="tab-icon" aria-hidden="true">📊</span><span>বার্ষিক ও লক্ষ্য</span></button>
-      <button type="button" class="view-tab" id="tabLoans"><span class="tab-icon" aria-hidden="true">🤝</span><span>ঋণ খাতা</span></button>
-      <button type="button" class="view-tab" id="tabNetWorth"><span class="tab-icon" aria-hidden="true">🏦</span><span>সম্পদ ও দায়</span></button>
+    <nav class="view-tabs" role="tablist" aria-label="অ্যাপের বিভাগ">
+      <button type="button" class="view-tab active" id="tabCashflow" role="tab" aria-selected="true" aria-controls="panelCashflow"><span class="tab-icon" aria-hidden="true">💰</span><span>আয়-ব্যয়</span></button>
+      <button type="button" class="view-tab" id="tabPlanning" role="tab" aria-selected="false" aria-controls="panelPlanning"><span class="tab-icon" aria-hidden="true">📊</span><span>বার্ষিক ও লক্ষ্য</span></button>
+      <button type="button" class="view-tab" id="tabLoans" role="tab" aria-selected="false" aria-controls="panelLoans"><span class="tab-icon" aria-hidden="true">🤝</span><span>ঋণ খাতা</span></button>
+      <button type="button" class="view-tab" id="tabNetWorth" role="tab" aria-selected="false" aria-controls="panelNetWorth"><span class="tab-icon" aria-hidden="true">🏦</span><span>সম্পদ ও দায়</span></button>
     </nav>
 
-    <div class="view-panel active" id="panelCashflow">
+    <div class="view-panel active" id="panelCashflow" role="tabpanel" aria-labelledby="tabCashflow">
       <div class="month-bar">
         <div class="month-bar-left">
           <label for="monthFilter">মাস:</label>
+          <button type="button" class="month-nav-btn" id="prevMonthBtn" title="আগের মাস" aria-label="আগের মাস">◀</button>
           <select id="monthFilter" class="month-select" aria-label="মাস অনুযায়ী ফিল্টার">
             <option value="All">সব মাস (সর্বমোট)</option>
           </select>
+          <button type="button" class="month-nav-btn" id="nextMonthBtn" title="পরের মাস" aria-label="পরের মাস">▶</button>
         </div>
         <button type="button" class="secondary-btn" id="printReportBtn">🖨️ প্রিন্ট / PDF</button>
       </div>
@@ -1405,7 +1643,11 @@
           </div>
           <div class="budget-input-wrap">
             <label for="budgetLimit" id="budgetLimitLabel">খরচের বাজেট (৳)</label>
-            <input type="number" id="budgetLimit" class="budget-input" placeholder="5000" min="0" step="100" inputmode="decimal">
+            <div class="budget-input-row">
+              <input type="number" id="budgetLimit" class="budget-input" placeholder="5000" min="0" step="100" inputmode="decimal">
+              <button type="button" class="budget-lock-btn" id="budgetLockBtn" title="বাজেট লক / ব্লক সেটিংস" aria-label="বাজেট লক সেটিংস" aria-pressed="false">🔓</button>
+            </div>
+            <span class="budget-lock-hint" id="budgetLockHint"></span>
           </div>
         </div>
 
@@ -1516,7 +1758,7 @@
       </section>
     </div>
 
-    <div class="view-panel" id="panelPlanning">
+    <div class="view-panel" id="panelPlanning" role="tabpanel" aria-labelledby="tabPlanning">
       <section class="sub-card">
         <div class="sub-card-header">
           <h2 id="yearlyCardTitle">📅 ১২ মাসের সারসংক্ষেপ</h2>
@@ -1590,7 +1832,7 @@
       </section>
     </div>
 
-    <div class="view-panel" id="panelLoans">
+    <div class="view-panel" id="panelLoans" role="tabpanel" aria-labelledby="tabLoans">
       <section class="loan-card" aria-live="polite">
         <div class="total-label">নিট ঋণ অবস্থান (পাওনা − দেনা)</div>
         <div class="total-amount" id="loanNetAmount">৳০.০০</div>
@@ -1648,7 +1890,7 @@
       </ul>
     </div>
 
-    <div class="view-panel" id="panelNetWorth">
+    <div class="view-panel" id="panelNetWorth" role="tabpanel" aria-labelledby="tabNetWorth">
       <section class="nw-card" aria-live="polite">
         <div class="total-label">নিট সম্পদ (সম্পদ − দায়)</div>
         <div class="total-amount" id="netWorthAmount">৳০.০০</div>
@@ -1722,7 +1964,10 @@
     </div>
 
     <footer class="backup-bar" aria-label="ডেটা ব্যাকআপ এবং রিস্টোর">
-      <span class="backup-label">ডেটা ব্যাকআপ (সব ট্যাব)</span>
+      <div class="backup-info">
+        <span class="backup-label">ডেটা ব্যাকআপ (সব ট্যাব)</span>
+        <span class="backup-status" id="backupStatus">এখনও ব্যাকআপ নেওয়া হয়নি</span>
+      </div>
       <div class="backup-actions">
         <button type="button" class="secondary-btn" id="backupJsonBtn">ব্যাকআপ (JSON)</button>
         <button type="button" class="secondary-btn" id="restoreJsonBtn">রিস্টোর (JSON)</button>
@@ -1736,6 +1981,7 @@
       <path id="popupToastPath" d="M5 13l4 4L19 7"/>
     </svg>
     <span id="popupToastText"></span>
+    <button type="button" class="toast-action-btn" id="popupToastAction"></button>
   </div>
 
   <div class="modal-backdrop" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -1755,12 +2001,15 @@
     const EXPENSES_KEY = "my_expense_log_items_v1";
     const BUDGET_KEY = "my_expense_log_budget_v1";
     const MONTHLY_BUDGETS_KEY = "my_expense_log_monthly_budgets_v1";
+    const BUDGET_LOCK_KEY = "my_expense_log_budget_lock_v1";
     const THEME_KEY = "my_expense_log_theme_v1";
     const NETWORTH_KEY = "my_expense_log_networth_v1";
     const RECURRING_KEY = "my_expense_log_recurring_v1";
     const GOALS_KEY = "my_expense_log_goals_v1";
     const LOANS_KEY = "my_expense_log_loans_v1";
     const PIN_KEY = "my_expense_log_pin_v1";
+    const BIO_CRED_KEY = "my_expense_log_bio_v1";
+    const LAST_BACKUP_KEY = "my_expense_log_last_backup_v1";
 
     const UTILITY_CATEGORIES = ["Electricity", "Water", "Gas", "Internet", "Landline"];
     const EXPENSE_CATEGORIES = [
@@ -1841,7 +2090,7 @@
 
     function formatMoney(value) {
       const absVal = Math.abs(value);
-      const formatted = absVal.toLocaleString("en-US", {
+      const formatted = absVal.toLocaleString("en-IN", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
@@ -1995,6 +2244,14 @@
       return clean;
     }
 
+    function sanitizeBudgetLock(obj) {
+      const locked = Boolean(obj && typeof obj === "object" && obj.locked);
+      return {
+        locked,
+        blockOverspend: locked && Boolean(obj && obj.blockOverspend)
+      };
+    }
+
     function sortExpensesInPlace() {
       expenses.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     }
@@ -2004,11 +2261,15 @@
     let budgetLimit = Number(readStr(BUDGET_KEY, "5000"));
     if (!Number.isFinite(budgetLimit) || budgetLimit < 0) budgetLimit = 5000;
     let monthlyBudgets = sanitizeMonthlyBudgets(readJson(MONTHLY_BUDGETS_KEY, {}));
+    let budgetLock = sanitizeBudgetLock(readJson(BUDGET_LOCK_KEY, { locked: false, blockOverspend: false }));
     let netWorthItems = sanitizeNetWorth(readJson(NETWORTH_KEY, []));
     let recurringBills = sanitizeRecurring(readJson(RECURRING_KEY, []));
     let savingsGoals = sanitizeGoals(readJson(GOALS_KEY, []));
     let loans = sanitizeLoans(readJson(LOANS_KEY, []));
     let savedPin = readStr(PIN_KEY, "");
+    let bioCredId = readStr(BIO_CRED_KEY, "");
+    let lastBackupAt = readStr(LAST_BACKUP_KEY, "");
+    let deferredInstallPrompt = null;
 
     let entryType = "expense";
     let activeFilter = "All";
@@ -2021,12 +2282,17 @@
     let loanType = "lent";
     let loanEditingId = null;
     let popupToastTimer = null;
+    let toastActionCallback = null;
     let modalConfirmCallback = null;
 
     const lockScreenEl = document.getElementById("lockScreen");
+    const lockScreenDesc = document.getElementById("lockScreenDesc");
+    const lockBioWrap = document.getElementById("lockBioWrap");
+    const unlockBioBtn = document.getElementById("unlockBioBtn");
     const unlockPinInput = document.getElementById("unlockPinInput");
     const unlockErrorMsg = document.getElementById("unlockErrorMsg");
     const unlockBtn = document.getElementById("unlockBtn");
+    const installAppBtn = document.getElementById("installAppBtn");
     const pinSetupBtn = document.getElementById("pinSetupBtn");
     const themeToggleBtn = document.getElementById("themeToggle");
 
@@ -2046,6 +2312,7 @@
     const popupToastEl = document.getElementById("popupToast");
     const popupToastPath = document.getElementById("popupToastPath");
     const popupToastText = document.getElementById("popupToastText");
+    const popupToastAction = document.getElementById("popupToastAction");
     const appModalEl = document.getElementById("appModal");
     const modalIconEl = document.getElementById("modalIcon");
     const modalTitleEl = document.getElementById("modalTitle");
@@ -2054,8 +2321,9 @@
     const modalCancelBtn = document.getElementById("modalCancelBtn");
     const modalConfirmBtn = document.getElementById("modalConfirmBtn");
 
-    function showPopupToast(message, variant) {
+    function showPopupToast(message, variant, action) {
       if (popupToastTimer) clearTimeout(popupToastTimer);
+      toastActionCallback = null;
       popupToastEl.className = "popup-toast";
       if (variant === "error") {
         popupToastEl.classList.add("is-error");
@@ -2068,10 +2336,29 @@
         popupToastPath.setAttribute("d", "M5 13l4 4L19 7");
       }
       popupToastText.textContent = message;
+      if (action && action.label && typeof action.onClick === "function") {
+        popupToastAction.textContent = action.label;
+        toastActionCallback = action.onClick;
+        popupToastEl.classList.add("has-action");
+      } else {
+        popupToastAction.textContent = "";
+      }
       void popupToastEl.offsetWidth;
       popupToastEl.classList.add("visible");
-      popupToastTimer = setTimeout(() => popupToastEl.classList.remove("visible"), 2800);
+      const duration = (action && action.duration) ? action.duration : (action ? 5000 : 2800);
+      popupToastTimer = setTimeout(() => {
+        popupToastEl.classList.remove("visible", "has-action");
+        toastActionCallback = null;
+      }, duration);
     }
+
+    popupToastAction.addEventListener("click", () => {
+      const cb = toastActionCallback;
+      toastActionCallback = null;
+      if (popupToastTimer) clearTimeout(popupToastTimer);
+      popupToastEl.classList.remove("visible", "has-action");
+      if (cb) cb();
+    });
 
     function openAppModal(options) {
       modalIconEl.className = "modal-icon " + (options.iconType || "warning");
@@ -2082,6 +2369,7 @@
       if (options.extraEl) modalExtraEl.appendChild(options.extraEl);
       modalConfirmBtn.textContent = options.confirmText || "ঠিক আছে";
       modalConfirmBtn.className = "modal-btn " + (options.danger ? "modal-btn-danger" : "modal-btn-primary");
+      modalConfirmBtn.style.display = options.showConfirm === false ? "none" : "inline-block";
       modalCancelBtn.style.display = options.showCancel === false ? "none" : "inline-block";
       modalCancelBtn.textContent = options.cancelText || "বাতিল";
       modalConfirmCallback = options.onConfirm || null;
@@ -2097,10 +2385,10 @@
     }
 
     modalCancelBtn.addEventListener("click", closeAppModal);
-    modalConfirmBtn.addEventListener("click", () => {
+    modalConfirmBtn.addEventListener("click", async () => {
       const cb = modalConfirmCallback;
       if (cb) {
-        const shouldClose = cb();
+        const shouldClose = await cb();
         if (shouldClose !== false) closeAppModal();
       } else {
         closeAppModal();
@@ -2108,9 +2396,9 @@
     });
     appModalEl.addEventListener("click", (e) => { if (e.target === appModalEl) closeAppModal(); });
     modalExtraEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) {
+      if (e.key === "Enter" && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") && e.target.type !== "checkbox") {
         e.preventDefault();
-        modalConfirmBtn.click();
+        if (modalConfirmBtn.style.display !== "none") modalConfirmBtn.click();
       }
     });
     document.addEventListener("keydown", (e) => {
@@ -2127,15 +2415,20 @@
     }
 
     function updatePinButtonUI() {
-      pinSetupBtn.textContent = savedPin ? "🔒" : "🔓";
-      pinSetupBtn.classList.toggle("is-locked", Boolean(savedPin));
-      pinSetupBtn.title = savedPin ? "পিন লক চালু আছে (বন্ধ করুন)" : "৪ সংখ্যার পিন লক সেট করুন";
+      const isActive = Boolean(savedPin);
+      pinSetupBtn.textContent = isActive ? "🔒" : "🔓";
+      pinSetupBtn.classList.toggle("is-locked", isActive);
+      pinSetupBtn.title = isActive
+        ? (bioCredId ? "পিন ও বায়োমেট্রিক লক চালু আছে" : "পিন লক চালু আছে (সেটিংস)")
+        : "পিন ও বায়োমেট্রিক লক সেট করুন";
     }
 
     function switchTab(target) {
       Object.keys(tabBtns).forEach((k) => {
-        tabBtns[k].classList.toggle("active", k === target);
-        panels[k].classList.toggle("active", k === target);
+        const active = k === target;
+        tabBtns[k].classList.toggle("active", active);
+        tabBtns[k].setAttribute("aria-selected", String(active));
+        panels[k].classList.toggle("active", active);
       });
       if (target === "planning") renderPlanning();
       if (target === "loans") renderLoans();
@@ -2146,14 +2439,159 @@
       tabBtns[k].addEventListener("click", () => switchTab(k));
     });
 
-    function tryUnlock() {
-      const entered = unlockPinInput.value.trim();
+    async function hashPin(pin) {
+      if (typeof crypto !== "undefined" && crypto.subtle && typeof TextEncoder !== "undefined") {
+        try {
+          const data = new TextEncoder().encode("budget-khata-pin-v1:" + pin);
+          const digest = await crypto.subtle.digest("SHA-256", data);
+          const hex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+          return "sha256:" + hex;
+        } catch (e) {}
+      }
+      return pin;
+    }
+
+    async function verifyPin(entered) {
+      if (!savedPin) return true;
+      if (savedPin.startsWith("sha256:")) {
+        return (await hashPin(entered)) === savedPin;
+      }
       if (entered === savedPin) {
-        lockScreenEl.classList.remove("visible");
-        document.body.classList.remove("is-app-locked");
-        unlockPinInput.value = "";
-        unlockErrorMsg.classList.remove("visible");
-        showPopupToast("স্বাগতম! অ্যাপ আনলক হয়েছে।", "success");
+        const hashed = await hashPin(entered);
+        if (hashed !== savedPin) {
+          savedPin = hashed;
+          writeStr(PIN_KEY, hashed);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function bufToBase64Url(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function base64UrlToBuf(str) {
+      const pad = "=".repeat((4 - (str.length % 4)) % 4);
+      const b64 = (str + pad).replace(/-/g, "+").replace(/_/g, "/");
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr.buffer;
+    }
+
+    async function isBiometricSupported() {
+      try {
+        if (!window.isSecureContext || typeof PublicKeyCredential === "undefined") return false;
+        if (!navigator.credentials || typeof navigator.credentials.create !== "function") return false;
+        if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === "function") {
+          return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function registerBiometric() {
+      const supported = await isBiometricSupported();
+      if (!supported) {
+        showPopupToast("এই ডিভাইস বা ব্রাউজারে বায়োমেট্রিক লক সাপোর্ট নেই (HTTPS ও ফোনের স্ক্রিন লক প্রয়োজন)।", "error");
+        return false;
+      }
+      try {
+        const challenge = new Uint8Array(32);
+        const userId = new Uint8Array(16);
+        crypto.getRandomValues(challenge);
+        crypto.getRandomValues(userId);
+        const rp = { name: "আয়-ব্যয় ও বাজেট খাতা" };
+        if (window.location.hostname && window.location.hostname !== "") {
+          rp.id = window.location.hostname;
+        }
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp,
+            user: { id: userId, name: "budget-khata-owner", displayName: "বাজেট খাতা" },
+            pubKeyCredParams: [
+              { type: "public-key", alg: -7 },
+              { type: "public-key", alg: -257 }
+            ],
+            authenticatorSelection: {
+              authenticatorAttachment: "platform",
+              userVerification: "required"
+            },
+            timeout: 60000
+          }
+        });
+        if (!cred || !cred.rawId) throw new Error("No credential");
+        bioCredId = bufToBase64Url(cred.rawId);
+        writeStr(BIO_CRED_KEY, bioCredId);
+        updatePinButtonUI();
+        showPopupToast("ফিঙ্গারপ্রিন্ট / ফেস লক চালু হয়েছে!", "success");
+        return true;
+      } catch (err) {
+        showPopupToast("বায়োমেট্রিক সেটআপ বাতিল হয়েছে বা সম্পন্ন করা যায়নি।", "warning");
+        return false;
+      }
+    }
+
+    function unlockApp(message) {
+      lockScreenEl.classList.remove("visible");
+      document.body.classList.remove("is-app-locked");
+      unlockPinInput.value = "";
+      unlockErrorMsg.classList.remove("visible");
+      showPopupToast(message || "স্বাগতম! অ্যাপ আনলক হয়েছে।", "success");
+    }
+
+    function lockAppNow() {
+      if (!savedPin) return;
+      const hasBio = Boolean(bioCredId);
+      lockBioWrap.classList.toggle("visible", hasBio);
+      lockScreenDesc.textContent = hasBio
+        ? "ফিঙ্গারপ্রিন্ট / ফেস লক অথবা ৪ সংখ্যার পিন ব্যবহার করে খুলুন"
+        : "খোলার জন্য আপনার ৪ সংখ্যার পিন দিন";
+      unlockPinInput.value = "";
+      unlockErrorMsg.classList.remove("visible");
+      lockScreenEl.classList.add("visible");
+      document.body.classList.add("is-app-locked");
+      if (!hasBio) unlockPinInput.focus();
+    }
+
+    async function tryBiometricUnlock() {
+      if (!bioCredId) return;
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            allowCredentials: [{
+              id: base64UrlToBuf(bioCredId),
+              type: "public-key",
+              transports: ["internal"]
+            }],
+            userVerification: "required",
+            timeout: 60000
+          }
+        });
+        if (assertion) {
+          unlockApp("ফিঙ্গারপ্রিন্ট / ফেস লক যাচাই সফল! স্বাগতম।");
+        }
+      } catch (err) {
+        unlockErrorMsg.textContent = "বায়োমেট্রিক যাচাই হয়নি। আবার চেষ্টা করুন অথবা ৪ সংখ্যার পিন দিন।";
+        unlockErrorMsg.classList.add("visible");
+        unlockPinInput.focus();
+      }
+    }
+
+    async function tryUnlock() {
+      const entered = unlockPinInput.value.trim();
+      if (await verifyPin(entered)) {
+        unlockApp("স্বাগতম! অ্যাপ আনলক হয়েছে।");
       } else {
         unlockErrorMsg.textContent = "ভুল পিন! আবার চেষ্টা করুন।";
         unlockErrorMsg.classList.add("visible");
@@ -2163,27 +2601,153 @@
     }
 
     unlockBtn.addEventListener("click", tryUnlock);
+    unlockBioBtn.addEventListener("click", tryBiometricUnlock);
     unlockPinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
+
+    function openChangePinModal() {
+      const form = document.createElement("div");
+      form.className = "modal-form";
+
+      const curInp = document.createElement("input");
+      curInp.type = "password"; curInp.inputMode = "numeric"; curInp.maxLength = 4;
+      curInp.placeholder = "বর্তমান ৪ সংখ্যার পিন"; curInp.style.textAlign = "center"; curInp.style.letterSpacing = "0.25em";
+
+      const newInp = document.createElement("input");
+      newInp.type = "password"; newInp.inputMode = "numeric"; newInp.maxLength = 4;
+      newInp.placeholder = "নতুন ৪ সংখ্যার পিন"; newInp.style.textAlign = "center"; newInp.style.letterSpacing = "0.25em";
+
+      const f1 = document.createElement("div"); f1.className = "field";
+      const l1 = document.createElement("label"); l1.textContent = "বর্তমান পিন";
+      f1.appendChild(l1); f1.appendChild(curInp);
+
+      const f2 = document.createElement("div"); f2.className = "field";
+      const l2 = document.createElement("label"); l2.textContent = "নতুন পিন";
+      f2.appendChild(l2); f2.appendChild(newInp);
+
+      form.appendChild(f1); form.appendChild(f2);
+
+      openAppModal({
+        icon: "🔑",
+        iconType: "info",
+        title: "পিন পরিবর্তন করুন",
+        text: "বর্তমান পিন এবং নতুন ৪ সংখ্যার পিন দিন:",
+        extraEl: form,
+        focusEl: curInp,
+        confirmText: "পরিবর্তন করুন",
+        onConfirm: async () => {
+          const curVal = curInp.value.trim();
+          const newVal = newInp.value.trim();
+          if (!(await verifyPin(curVal))) {
+            showPopupToast("বর্তমান পিন সঠিক নয়।", "error");
+            curInp.focus();
+            return false;
+          }
+          if (!/^\d{4}$/.test(newVal)) {
+            showPopupToast("নতুন পিন অবশ্যই ঠিক ৪টি সংখ্যা হতে হবে।", "error");
+            newInp.focus();
+            return false;
+          }
+          savedPin = await hashPin(newVal);
+          writeStr(PIN_KEY, savedPin);
+          updatePinButtonUI();
+          showPopupToast("পিন সফলভাবে পরিবর্তন হয়েছে!", "success");
+        }
+      });
+    }
+
+    function openDisablePinModal() {
+      const inp = document.createElement("input");
+      inp.type = "password"; inp.inputMode = "numeric"; inp.maxLength = 4;
+      inp.placeholder = "বর্তমান ৪ সংখ্যার পিন";
+      inp.style.textAlign = "center"; inp.style.letterSpacing = "0.25em";
+
+      openAppModal({
+        icon: "🔓",
+        iconType: "danger",
+        title: "পিন ও বায়োমেট্রিক লক বন্ধ করবেন?",
+        text: "লক বন্ধ করতে বর্তমান ৪ সংখ্যার পিন দিন:",
+        extraEl: inp,
+        focusEl: inp,
+        confirmText: "লক বন্ধ করুন",
+        cancelText: "থাকুক",
+        danger: true,
+        onConfirm: async () => {
+          if (!(await verifyPin(inp.value.trim()))) {
+            showPopupToast("ভুল পিন! লক বন্ধ করা হয়নি।", "error");
+            inp.focus();
+            return false;
+          }
+          savedPin = "";
+          bioCredId = "";
+          writeStr(PIN_KEY, "");
+          writeStr(BIO_CRED_KEY, "");
+          updatePinButtonUI();
+          showPopupToast("অ্যাপ লক বন্ধ করা হয়েছে।", "warning");
+        }
+      });
+    }
 
     pinSetupBtn.addEventListener("click", () => {
       if (savedPin) {
-        openAppModal({
-          icon: "🔒",
-          iconType: "info",
-          title: "পিন লক বন্ধ করবেন?",
-          text: "বর্তমান পিন লকটি সরিয়ে দিতে চাইলে 'পিন বন্ধ করুন' বাটনে চাপুন।",
-          confirmText: "পিন বন্ধ করুন",
-          cancelText: "থাকুক",
-          danger: true,
-          onConfirm: () => {
-            savedPin = "";
-            writeStr(PIN_KEY, "");
+        const menu = document.createElement("div");
+        menu.className = "modal-menu-stack";
+
+        const lockBtn = document.createElement("button");
+        lockBtn.type = "button"; lockBtn.className = "modal-menu-btn";
+        lockBtn.innerHTML = '<span>🔒 এখনই অ্যাপ লক করুন</span><span>›</span>';
+        lockBtn.addEventListener("click", () => {
+          closeAppModal();
+          lockAppNow();
+        });
+
+        const bioBtn = document.createElement("button");
+        bioBtn.type = "button"; bioBtn.className = "modal-menu-btn";
+        bioBtn.innerHTML = bioCredId
+          ? '<span>👆 ফিঙ্গারপ্রিন্ট / ফেস লক বন্ধ করুন</span><span>চালু আছে</span>'
+          : '<span>👆 ফিঙ্গারপ্রিন্ট / ফেস লক চালু করুন</span><span>সেটআপ</span>';
+        bioBtn.addEventListener("click", async () => {
+          if (bioCredId) {
+            bioCredId = "";
+            writeStr(BIO_CRED_KEY, "");
             updatePinButtonUI();
-            showPopupToast("পিন লক বন্ধ করা হয়েছে।", "warning");
+            closeAppModal();
+            showPopupToast("বায়োমেট্রিক লক বন্ধ করা হয়েছে।", "warning");
+          } else {
+            const ok = await registerBiometric();
+            if (ok) closeAppModal();
           }
         });
+
+        const changeBtn = document.createElement("button");
+        changeBtn.type = "button"; changeBtn.className = "modal-menu-btn";
+        changeBtn.innerHTML = '<span>🔑 ৪ সংখ্যার পিন পরিবর্তন করুন</span><span>›</span>';
+        changeBtn.addEventListener("click", () => openChangePinModal());
+
+        const disableBtn = document.createElement("button");
+        disableBtn.type = "button"; disableBtn.className = "modal-menu-btn is-danger";
+        disableBtn.innerHTML = '<span>🔓 পিন লক বন্ধ করুন</span><span>×</span>';
+        disableBtn.addEventListener("click", () => openDisablePinModal());
+
+        menu.appendChild(lockBtn);
+        menu.appendChild(bioBtn);
+        menu.appendChild(changeBtn);
+        menu.appendChild(disableBtn);
+
+        openAppModal({
+          icon: "🛡️",
+          iconType: "info",
+          title: "সুরক্ষা ও লক সেটিংস",
+          text: bioCredId
+            ? "৪ সংখ্যার পিন ও ফিঙ্গারপ্রিন্ট/ফেস লক দুটিই চালু আছে।"
+            : "৪ সংখ্যার পিন লক চালু আছে। চাইলে ফোনের ফিঙ্গারপ্রিন্ট বা ফেস লক যুক্ত করতে পারেন।",
+          extraEl: menu,
+          showConfirm: false,
+          cancelText: "বন্ধ করুন"
+        });
       } else {
-        const wrap = document.createElement("div");
+        const form = document.createElement("div");
+        form.className = "modal-form";
+
         const input = document.createElement("input");
         input.type = "password";
         input.inputMode = "numeric";
@@ -2191,32 +2755,51 @@
         input.placeholder = "৪ সংখ্যার পিন (যেমন 1234)";
         input.style.textAlign = "center";
         input.style.letterSpacing = "0.25em";
-        wrap.appendChild(input);
+        form.appendChild(input);
+
+        const bioRow = document.createElement("label");
+        bioRow.className = "modal-check-row";
+        const bioCheck = document.createElement("input");
+        bioCheck.type = "checkbox";
+        const bioSpan = document.createElement("span");
+        bioSpan.textContent = "👆 সাথে ফোনের ফিঙ্গারপ্রিন্ট / ফেস লক চালু করুন";
+        bioRow.appendChild(bioCheck);
+        bioRow.appendChild(bioSpan);
+        form.appendChild(bioRow);
 
         openAppModal({
           icon: "🔒",
           iconType: "info",
-          title: "৪ সংখ্যার পিন সেট করুন",
-          text: "আপনার হিসাব নিরাপদ রাখতে ৪টি সংখ্যা লিখুন (শুধু এই ব্রাউজারে সেভ হবে)।",
-          extraEl: wrap,
+          title: "পিন ও বায়োমেট্রিক লক সেট করুন",
+          text: "ব্যাকআপ হিসেবে ৪ সংখ্যার পিন লিখুন (চাইলে নিচে ফিঙ্গারপ্রিন্ট/ফেস লকও টিক দিতে পারেন)।",
+          extraEl: form,
           focusEl: input,
           confirmText: "সেট করুন",
-          onConfirm: () => {
+          onConfirm: async () => {
             const val = input.value.trim();
             if (!/^\d{4}$/.test(val)) {
               showPopupToast("অনুগ্রহ করে ঠিক ৪টি সংখ্যা দিন।", "error");
               input.focus();
               return false;
             }
-            savedPin = val;
-            writeStr(PIN_KEY, val);
+            savedPin = await hashPin(val);
+            writeStr(PIN_KEY, savedPin);
             updatePinButtonUI();
-            showPopupToast("পিন লক চালু হয়েছে!", "success");
+            if (bioCheck.checked) {
+              const ok = await registerBiometric();
+              if (!ok) {
+                showPopupToast("পিন লক চালু হয়েছে (বায়োমেট্রিক পরে সেটিংস থেকে চালু করা যাবে)।", "warning");
+              }
+            } else {
+              showPopupToast("পিন লক চালু হয়েছে!", "success");
+            }
           }
         });
       }
     });
 
+    const prevMonthBtn = document.getElementById("prevMonthBtn");
+    const nextMonthBtn = document.getElementById("nextMonthBtn");
     const monthFilterSelect = document.getElementById("monthFilter");
     const printReportBtn = document.getElementById("printReportBtn");
     const totalLabelEl = document.getElementById("totalLabel");
@@ -2225,6 +2808,8 @@
     const spentTotalEl = document.getElementById("spentTotal");
     const budgetLimitLabel = document.getElementById("budgetLimitLabel");
     const budgetLimitInput = document.getElementById("budgetLimit");
+    const budgetLockBtn = document.getElementById("budgetLockBtn");
+    const budgetLockHint = document.getElementById("budgetLockHint");
     const progressFill = document.getElementById("progressFill");
     const budgetPercentEl = document.getElementById("budgetPercent");
     const budgetRemainingEl = document.getElementById("budgetRemaining");
@@ -2305,6 +2890,134 @@
       return "";
     }
 
+    function applyBudgetLockUI() {
+      budgetLimitInput.disabled = budgetLock.locked;
+      budgetLockBtn.textContent = budgetLock.locked ? "🔒" : "🔓";
+      budgetLockBtn.classList.toggle("is-locked", budgetLock.locked);
+      budgetLockBtn.setAttribute("aria-pressed", String(budgetLock.locked));
+      budgetLockBtn.title = budgetLock.locked
+        ? "বাজেট লক করা আছে (আনলক বা সেটিংস)"
+        : "বাজেট লক / ব্লক করুন";
+      if (budgetLock.locked && budgetLock.blockOverspend) {
+        budgetLockHint.textContent = "🔒 বাজেট লক ও ওভারস্পেন্ড ব্লক চালু";
+        budgetLockHint.classList.add("visible");
+      } else if (budgetLock.locked) {
+        budgetLockHint.textContent = "🔒 বাজেট পরিবর্তন লক করা আছে";
+        budgetLockHint.classList.add("visible");
+      } else {
+        budgetLockHint.textContent = "";
+        budgetLockHint.classList.remove("visible");
+      }
+    }
+
+    function openBudgetLockModal() {
+      const form = document.createElement("div");
+      form.className = "modal-form";
+
+      const strictRow = document.createElement("label");
+      strictRow.className = "modal-check-row";
+      const strictCheck = document.createElement("input");
+      strictCheck.type = "checkbox";
+      strictCheck.checked = budgetLock.locked ? budgetLock.blockOverspend : false;
+      const strictSpan = document.createElement("span");
+      strictSpan.textContent = "🚫 বাজেট সীমা পার হলে নতুন ব্যয় যোগ ব্লক করুন (Strict Mode)";
+      strictRow.appendChild(strictCheck);
+      strictRow.appendChild(strictSpan);
+
+      if (!budgetLock.locked) {
+        form.appendChild(strictRow);
+        openAppModal({
+          icon: "🔒",
+          iconType: "info",
+          title: "বাজেট লিমিট লক করুন",
+          text: "লক করলে বাজেটের অঙ্ক পরিবর্তন ব্লক হয়ে যাবে। চাইলে সীমা পার হলে খরচ যোগও ব্লক রাখতে পারেন।",
+          extraEl: form,
+          confirmText: "বাজেট লক করুন",
+          onConfirm: () => {
+            budgetLock = { locked: true, blockOverspend: Boolean(strictCheck.checked) };
+            writeJson(BUDGET_LOCK_KEY, budgetLock);
+            applyBudgetLockUI();
+            showPopupToast(
+              budgetLock.blockOverspend
+                ? "বাজেট লক ও ওভারস্পেন্ড ব্লক চালু হয়েছে!"
+                : "বাজেট লিমিট লক করা হয়েছে!",
+              "success"
+            );
+          }
+        });
+      } else {
+        let pinInp = null;
+        if (savedPin) {
+          const pinField = document.createElement("div");
+          pinField.className = "field";
+          const pinLbl = document.createElement("label");
+          pinLbl.textContent = "আনলক বা পরিবর্তনের জন্য ৪ সংখ্যার পিন দিন";
+          pinInp = document.createElement("input");
+          pinInp.type = "password"; pinInp.inputMode = "numeric"; pinInp.maxLength = 4;
+          pinInp.placeholder = "••••"; pinInp.style.textAlign = "center"; pinInp.style.letterSpacing = "0.25em";
+          pinField.appendChild(pinLbl);
+          pinField.appendChild(pinInp);
+          form.appendChild(pinField);
+        }
+
+        const lockModeRow = document.createElement("label");
+        lockModeRow.className = "modal-check-row";
+        const unlockCheck = document.createElement("input");
+        unlockCheck.type = "checkbox";
+        unlockCheck.checked = true;
+        const unlockSpan = document.createElement("span");
+        unlockSpan.textContent = "🔓 বাজেট লিমিট সম্পূর্ণ আনলক করুন";
+        lockModeRow.appendChild(unlockCheck);
+        lockModeRow.appendChild(unlockSpan);
+
+        strictRow.style.opacity = "0.55";
+        strictCheck.disabled = true;
+        unlockCheck.addEventListener("change", () => {
+          const unlocking = unlockCheck.checked;
+          strictCheck.disabled = unlocking;
+          strictRow.style.opacity = unlocking ? "0.55" : "1";
+        });
+
+        form.appendChild(lockModeRow);
+        form.appendChild(strictRow);
+
+        openAppModal({
+          icon: "🔒",
+          iconType: "warning",
+          title: "বাজেট লক করা আছে",
+          text: budgetLock.blockOverspend
+            ? "বাজেট পরিবর্তন ও সীমার বেশি খরচ—উভয়ই বর্তমানে ব্লক করা আছে।"
+            : "বর্তমানে বাজেটের অঙ্ক পরিবর্তন লক করা আছে।",
+          extraEl: form,
+          focusEl: pinInp || undefined,
+          confirmText: "সংরক্ষণ করুন",
+          onConfirm: async () => {
+            if (pinInp && !(await verifyPin(pinInp.value.trim()))) {
+              showPopupToast("ভুল পিন! বাজেট আনলক হয়নি।", "error");
+              pinInp.focus();
+              return false;
+            }
+            if (unlockCheck.checked) {
+              budgetLock = { locked: false, blockOverspend: false };
+              writeJson(BUDGET_LOCK_KEY, budgetLock);
+              applyBudgetLockUI();
+              showPopupToast("বাজেট আনলক করা হয়েছে।", "warning");
+            } else {
+              budgetLock = { locked: true, blockOverspend: Boolean(strictCheck.checked) };
+              writeJson(BUDGET_LOCK_KEY, budgetLock);
+              applyBudgetLockUI();
+              showPopupToast(
+                budgetLock.blockOverspend
+                  ? "ওভারস্পেন্ড ব্লক চালু করা হয়েছে।"
+                  : "শুধু বাজেট এডিট লক চালু রাখা হয়েছে।",
+                "success"
+              );
+            }
+          }
+        });
+      }
+    }
+
     function syncBudgetInputDisplay(force) {
       const displayLimit = activeMonth === "All" ? budgetLimit : getBudgetLimitForMonth(activeMonth);
       if (force || document.activeElement !== budgetLimitInput) {
@@ -2361,6 +3074,8 @@
 
     function setEntryType(type, preferredCategory) {
       entryType = type === "income" ? "income" : "expense";
+      typeExpenseBtn.setAttribute("aria-pressed", String(entryType === "expense"));
+      typeIncomeBtn.setAttribute("aria-pressed", String(entryType === "income"));
       if (entryType === "expense") {
         fillExpenseCategorySelect(itemCategorySelect);
         typeExpenseBtn.className = "type-btn active-expense";
@@ -2436,11 +3151,24 @@
     }
 
     function deleteExpense(id) {
+      const idx = expenses.findIndex((i) => i.id === id);
+      if (idx === -1) return;
+      const removed = expenses[idx];
       if (editingId === id) stopEdit();
       expenses = expenses.filter((i) => i.id !== id);
       writeJson(EXPENSES_KEY, expenses);
       render();
-      showPopupToast("হিসাবটি মুছে ফেলা হয়েছে।", "warning");
+      updateBackupStatusUI();
+      showPopupToast("হিসাবটি মুছে ফেলা হয়েছে।", "warning", {
+        label: "ফেরত আনুন",
+        onClick: () => {
+          expenses.splice(Math.min(idx, expenses.length), 0, removed);
+          sortExpensesInPlace();
+          writeJson(EXPENSES_KEY, expenses);
+          render();
+          showPopupToast("হিসাবটি ফিরিয়ে আনা হয়েছে।", "success");
+        }
+      });
     }
 
     function updateBudgetBar(totalSpent) {
@@ -2514,8 +3242,13 @@
       entries.forEach(([cat, amt]) => {
         const pct = Math.round((amt / totalSpent) * 100);
         const color = CATEGORY_COLORS[cat] || "#64748b";
+        const filterVal = "exp:" + cat;
+        const isActive = activeFilter === filterVal;
         const row = document.createElement("div");
-        row.className = "breakdown-row";
+        row.className = "breakdown-row" + (isActive ? " is-active-filter" : "");
+        row.setAttribute("role", "button");
+        row.setAttribute("tabindex", "0");
+        row.title = isActive ? "ফিল্টার সরাতে ক্লিক করুন" : catLabel(cat) + " ফিল্টার করতে ক্লিক করুন";
         row.innerHTML = `
           <div class="breakdown-row-header">
             <span class="breakdown-cat"><span class="cat-dot" style="background:${color}"></span>${catLabel(cat)}</span>
@@ -2524,6 +3257,18 @@
           <div class="bar-track">
             <div class="bar-fill bar-${cat}" style="width:${((amt / totalSpent) * 100).toFixed(1)}%"></div>
           </div>`;
+        const toggleCatFilter = () => {
+          activeFilter = activeFilter === filterVal ? "All" : filterVal;
+          categoryFilterSelect.value = activeFilter;
+          render();
+        };
+        row.addEventListener("click", toggleCatFilter);
+        row.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleCatFilter();
+          }
+        });
         breakdownListEl.appendChild(row);
       });
     }
@@ -2821,10 +3566,21 @@
         const del = document.createElement("button");
         del.type = "button"; del.className = "icon-btn delete-btn"; del.title = "মুছুন"; del.textContent = "×";
         del.addEventListener("click", () => {
+          const idx = recurringBills.findIndex((x) => x.id === b.id);
+          if (idx === -1) return;
+          const removed = recurringBills[idx];
           recurringBills = recurringBills.filter((x) => x.id !== b.id);
           writeJson(RECURRING_KEY, recurringBills);
           renderRecurring();
-          showPopupToast("ফিক্সড বিল মুছে ফেলা হয়েছে।", "warning");
+          showPopupToast("ফিক্সড বিল মুছে ফেলা হয়েছে।", "warning", {
+            label: "ফেরত আনুন",
+            onClick: () => {
+              recurringBills.splice(Math.min(idx, recurringBills.length), 0, removed);
+              writeJson(RECURRING_KEY, recurringBills);
+              renderRecurring();
+              showPopupToast("ফিক্সড বিল ফিরিয়ে আনা হয়েছে।", "success");
+            }
+          });
         });
         right.appendChild(amt); right.appendChild(edit); right.appendChild(del);
         li.appendChild(info); li.appendChild(right);
@@ -2908,18 +3664,45 @@
         const addBtn = document.createElement("button");
         addBtn.type = "button"; addBtn.className = "quick-btn"; addBtn.textContent = "+ জমা করুন";
         addBtn.addEventListener("click", () => {
+          const wrap = document.createElement("div");
+          wrap.className = "modal-form";
           const inp = document.createElement("input");
           inp.type = "number"; inp.min = "1"; inp.placeholder = "কত টাকা যোগ করবেন?";
+          const syncRow = document.createElement("label");
+          syncRow.className = "modal-check-row";
+          const syncCheck = document.createElement("input");
+          syncCheck.type = "checkbox";
+          const syncSpan = document.createElement("span");
+          syncSpan.textContent = "আয়-ব্যয়ের তালিকাতেও (ব্যয় হিসেবে) যোগ করুন";
+          syncRow.appendChild(syncCheck); syncRow.appendChild(syncSpan);
+          wrap.appendChild(inp); wrap.appendChild(syncRow);
+
           openAppModal({
             icon: "🎯", iconType: "info", title: g.name + " — টাকা যোগ",
-            text: "এই লক্ষ্যে নতুন কত টাকা জমা করেছেন?", extraEl: inp, focusEl: inp, confirmText: "যোগ করুন",
+            text: "এই লক্ষ্যে নতুন কত টাকা জমা করেছেন?", extraEl: wrap, focusEl: inp, confirmText: "যোগ করুন",
             onConfirm: () => {
               const v = parseFloat(inp.value);
               if (!Number.isFinite(v) || v <= 0) { showPopupToast("সঠিক পরিমাণ লিখুন।", "error"); return false; }
               g.saved += v;
               writeJson(GOALS_KEY, savingsGoals);
+              if (syncCheck.checked) {
+                expenses.unshift({
+                  id: makeId(), type: "expense", name: "সঞ্চয় জমা: " + g.name,
+                  amount: v, category: "Other", date: getTodayISO()
+                });
+                sortExpensesInPlace();
+                writeJson(EXPENSES_KEY, expenses);
+                render();
+                renderYearlyOverview();
+              }
               renderGoals();
-              showPopupToast("সঞ্চয়ে যোগ হয়েছে: " + formatMoney(v), "success");
+              updateBackupStatusUI();
+              showPopupToast(
+                syncCheck.checked
+                  ? "সঞ্চয় ও আয়-ব্যয়ে যোগ হয়েছে: " + formatMoney(v)
+                  : "সঞ্চয়ে যোগ হয়েছে: " + formatMoney(v),
+                "success"
+              );
             }
           });
         });
@@ -2929,10 +3712,22 @@
         const del = document.createElement("button");
         del.type = "button"; del.className = "icon-btn delete-btn"; del.title = "মুছুন"; del.textContent = "×";
         del.addEventListener("click", () => {
+          const idx = savingsGoals.findIndex((x) => x.id === g.id);
+          if (idx === -1) return;
+          const removed = savingsGoals[idx];
           savingsGoals = savingsGoals.filter((x) => x.id !== g.id);
           writeJson(GOALS_KEY, savingsGoals);
           renderGoals();
-          showPopupToast("লক্ষ্য মুছে ফেলা হয়েছে।", "warning");
+          updateBackupStatusUI();
+          showPopupToast("লক্ষ্য মুছে ফেলা হয়েছে।", "warning", {
+            label: "ফেরত আনুন",
+            onClick: () => {
+              savingsGoals.splice(Math.min(idx, savingsGoals.length), 0, removed);
+              writeJson(GOALS_KEY, savingsGoals);
+              renderGoals();
+              showPopupToast("লক্ষ্য ফিরিয়ে আনা হয়েছে।", "success");
+            }
+          });
         });
         right.appendChild(addBtn); right.appendChild(edit); right.appendChild(del);
         top.appendChild(info); top.appendChild(right);
@@ -2971,6 +3766,8 @@
       loanType = t === "owe" ? "owe" : "lent";
       loanTypeLentBtn.className = "type-btn" + (loanType === "lent" ? " active-lent" : "");
       loanTypeOweBtn.className = "type-btn" + (loanType === "owe" ? " active-owe" : "");
+      loanTypeLentBtn.setAttribute("aria-pressed", String(loanType === "lent"));
+      loanTypeOweBtn.setAttribute("aria-pressed", String(loanType === "owe"));
     }
 
     function startLoanEdit(loan) {
@@ -3017,11 +3814,13 @@
         return;
       }
 
+      const todayISO = getTodayISO();
       loans.forEach((l) => {
         const paid = l.paid || 0;
         const rem = Math.max(0, l.amount - paid);
         const pct = Math.min(100, l.amount > 0 ? (paid / l.amount) * 100 : 0);
         const isSettled = rem <= 0;
+        const isOverdue = !isSettled && Boolean(l.dueDate) && l.dueDate < todayISO;
 
         const li = document.createElement("li");
         li.className = "expense-item stack" + (l.id === loanEditingId ? " is-editing" : "");
@@ -3039,8 +3838,15 @@
         badge.className = "category-badge " + (isSettled ? "badge-paid" : (l.type === "lent" ? "badge-asset" : "badge-owe"));
         badge.textContent = isSettled ? "পরিশোধিত" : (l.type === "lent" ? "পাওনা" : "দেনা");
         meta.appendChild(badge);
+        if (isOverdue) {
+          const ovBadge = document.createElement("span");
+          ovBadge.className = "category-badge badge-overdue";
+          ovBadge.textContent = "মেয়াদ উত্তীর্ণ";
+          meta.appendChild(ovBadge);
+        }
         if (l.dueDate) {
           const due = document.createElement("span");
+          if (isOverdue) due.className = "overdue-text";
           due.textContent = "তারিখ: " + formatDateBn(l.dueDate);
           meta.appendChild(due);
         }
@@ -3055,11 +3861,24 @@
           const payBtn = document.createElement("button");
           payBtn.type = "button"; payBtn.className = "quick-btn"; payBtn.textContent = "কিস্তি / শোধ";
           payBtn.addEventListener("click", () => {
+            const wrap = document.createElement("div");
+            wrap.className = "modal-form";
             const inp = document.createElement("input");
             inp.type = "number"; inp.min = "1"; inp.max = String(rem); inp.placeholder = "সর্বোচ্চ " + rem;
+            const syncRow = document.createElement("label");
+            syncRow.className = "modal-check-row";
+            const syncCheck = document.createElement("input");
+            syncCheck.type = "checkbox";
+            const syncSpan = document.createElement("span");
+            syncSpan.textContent = l.type === "lent"
+              ? "আয়-ব্যয়ের তালিকাতেও (আয় হিসেবে) যোগ করুন"
+              : "আয়-ব্যয়ের তালিকাতেও (ব্যয় হিসেবে) যোগ করুন";
+            syncRow.appendChild(syncCheck); syncRow.appendChild(syncSpan);
+            wrap.appendChild(inp); wrap.appendChild(syncRow);
+
             openAppModal({
               icon: "🤝", iconType: "info", title: l.person + " — পরিশোধ",
-              text: "কত টাকা পরিশোধ হয়েছে বা ফেরত পেয়েছেন?", extraEl: inp, focusEl: inp, confirmText: "সংরক্ষণ করুন",
+              text: "কত টাকা পরিশোধ হয়েছে বা ফেরত পেয়েছেন?", extraEl: wrap, focusEl: inp, confirmText: "সংরক্ষণ করুন",
               onConfirm: () => {
                 const v = parseFloat(inp.value);
                 if (!Number.isFinite(v) || v <= 0) { showPopupToast("সঠিক পরিমাণ লিখুন।", "error"); return false; }
@@ -3067,7 +3886,22 @@
                 const applied = Math.min(v, Math.max(0, l.amount - prevPaid));
                 l.paid = prevPaid + applied;
                 writeJson(LOANS_KEY, loans);
+                if (syncCheck.checked && applied > 0) {
+                  expenses.unshift({
+                    id: makeId(),
+                    type: l.type === "lent" ? "income" : "expense",
+                    name: (l.type === "lent" ? "ঋণ ফেরত: " : "ঋণ পরিশোধ: ") + l.person,
+                    amount: applied,
+                    category: "Loans",
+                    date: getTodayISO()
+                  });
+                  sortExpensesInPlace();
+                  writeJson(EXPENSES_KEY, expenses);
+                  render();
+                  renderYearlyOverview();
+                }
                 renderLoans();
+                updateBackupStatusUI();
                 const msg = v > applied
                   ? "ঋণ সম্পূর্ণ পরিশোধ হয়েছে: " + formatMoney(applied)
                   : "পরিশোধ আপডেট হয়েছে: " + formatMoney(applied);
@@ -3083,11 +3917,23 @@
         const del = document.createElement("button");
         del.type = "button"; del.className = "icon-btn delete-btn"; del.title = "মুছুন"; del.textContent = "×";
         del.addEventListener("click", () => {
+          const idx = loans.findIndex((x) => x.id === l.id);
+          if (idx === -1) return;
+          const removed = loans[idx];
           if (loanEditingId === l.id) stopLoanEdit();
           loans = loans.filter((x) => x.id !== l.id);
           writeJson(LOANS_KEY, loans);
           renderLoans();
-          showPopupToast("ঋণ হিসাব মুছে ফেলা হয়েছে।", "warning");
+          updateBackupStatusUI();
+          showPopupToast("ঋণ হিসাব মুছে ফেলা হয়েছে।", "warning", {
+            label: "ফেরত আনুন",
+            onClick: () => {
+              loans.splice(Math.min(idx, loans.length), 0, removed);
+              writeJson(LOANS_KEY, loans);
+              renderLoans();
+              showPopupToast("ঋণ হিসাব ফিরিয়ে আনা হয়েছে।", "success");
+            }
+          });
         });
         right.appendChild(edit); right.appendChild(del);
         top.appendChild(info); top.appendChild(right);
@@ -3122,6 +3968,8 @@
 
     function setNwType(type, preferred) {
       nwType = type === "liability" ? "liability" : "asset";
+      nwTypeAssetBtn.setAttribute("aria-pressed", String(nwType === "asset"));
+      nwTypeLiabilityBtn.setAttribute("aria-pressed", String(nwType === "liability"));
       const list = nwType === "liability" ? LIABILITY_CATEGORIES : ASSET_CATEGORIES;
       nwCategorySelect.innerHTML = "";
       list.forEach((c) => {
@@ -3196,11 +4044,23 @@
         const db = document.createElement("button");
         db.type = "button"; db.className = "icon-btn delete-btn"; db.title = "মুছুন"; db.textContent = "×";
         db.addEventListener("click", () => {
+          const idx = netWorthItems.findIndex((x) => x.id === item.id);
+          if (idx === -1) return;
+          const removed = netWorthItems[idx];
           if (nwEditingId === item.id) stopNwEdit();
           netWorthItems = netWorthItems.filter((x) => x.id !== item.id);
           writeJson(NETWORTH_KEY, netWorthItems);
           renderNetWorth();
-          showPopupToast("তথ্যটি মুছে ফেলা হয়েছে।", "warning");
+          updateBackupStatusUI();
+          showPopupToast("তথ্যটি মুছে ফেলা হয়েছে।", "warning", {
+            label: "ফেরত আনুন",
+            onClick: () => {
+              netWorthItems.splice(Math.min(idx, netWorthItems.length), 0, removed);
+              writeJson(NETWORTH_KEY, netWorthItems);
+              renderNetWorth();
+              showPopupToast("তথ্যটি ফিরিয়ে আনা হয়েছে।", "success");
+            }
+          });
         });
         right.appendChild(a); right.appendChild(eb); right.appendChild(db);
         li.appendChild(info); li.appendChild(right);
@@ -3223,9 +4083,36 @@
       buildNwList(liabilitiesListEl, liabs, "এখনও কোনো দায় যোগ করা হয়নি।");
     }
 
+    const backupStatusEl = document.getElementById("backupStatus");
     const backupJsonBtn = document.getElementById("backupJsonBtn");
     const restoreJsonBtn = document.getElementById("restoreJsonBtn");
     const restoreFileInput = document.getElementById("restoreFileInput");
+
+    function updateBackupStatusUI() {
+      const hasData = (expenses.length + netWorthItems.length + recurringBills.length + savingsGoals.length + loans.length) > 0;
+      if (!lastBackupAt) {
+        backupStatusEl.textContent = hasData ? "এখনও ব্যাকআপ নেওয়া হয়নি (ব্যাকআপ নিন)" : "এখনও ব্যাকআপ নেওয়া হয়নি";
+        backupStatusEl.classList.toggle("is-stale", hasData);
+        return;
+      }
+      const ts = Date.parse(lastBackupAt);
+      if (!Number.isFinite(ts)) {
+        backupStatusEl.textContent = "এখনও ব্যাকআপ নেওয়া হয়নি";
+        backupStatusEl.classList.toggle("is-stale", hasData);
+        return;
+      }
+      const days = Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+      if (days === 0) {
+        backupStatusEl.textContent = "শেষ ব্যাকআপ: আজ";
+        backupStatusEl.classList.remove("is-stale");
+      } else if (days >= 7) {
+        backupStatusEl.textContent = "শেষ ব্যাকআপ: " + toBnDigits(days) + " দিন আগে (ব্যাকআপ নিন)";
+        backupStatusEl.classList.add("is-stale");
+      } else {
+        backupStatusEl.textContent = "শেষ ব্যাকআপ: " + toBnDigits(days) + " দিন আগে";
+        backupStatusEl.classList.remove("is-stale");
+      }
+    }
 
     exportCsvBtn.addEventListener("click", () => {
       const target = activeMonth === "All" ? expenses : expenses.filter((i) => getMonthKey(i.date) === activeMonth);
@@ -3255,11 +4142,13 @@
     });
 
     backupJsonBtn.addEventListener("click", () => {
+      const nowISO = new Date().toISOString();
       const payload = {
-        version: 3,
-        exportedAt: new Date().toISOString(),
+        version: 3.2,
+        exportedAt: nowISO,
         budgetLimit,
         monthlyBudgets,
+        budgetLock,
         theme: document.body.classList.contains("dark") ? "dark" : "light",
         expenses, netWorthItems, recurringBills, savingsGoals, loans
       };
@@ -3267,6 +4156,9 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = url; a.download = "budget-backup-" + getTodayISO() + ".json";
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      lastBackupAt = nowISO;
+      writeStr(LAST_BACKUP_KEY, lastBackupAt);
+      updateBackupStatusUI();
       showPopupToast("সম্পূর্ণ ব্যাকআপ ফাইল ডাউনলোড হয়েছে!", "success");
     });
 
@@ -3278,43 +4170,81 @@
       reader.onload = (ev) => {
         try {
           const d = JSON.parse(String(ev.target.result || ""));
-          if (!d || typeof d !== "object") throw new Error("Invalid");
-          if (Array.isArray(d.expenses)) {
-            expenses = sanitizeExpenses(d.expenses);
-            sortExpensesInPlace();
-            writeJson(EXPENSES_KEY, expenses);
-          }
-          if (Array.isArray(d.netWorthItems)) {
-            netWorthItems = sanitizeNetWorth(d.netWorthItems);
-            writeJson(NETWORTH_KEY, netWorthItems);
-          }
-          if (Array.isArray(d.recurringBills)) {
-            recurringBills = sanitizeRecurring(d.recurringBills);
-            writeJson(RECURRING_KEY, recurringBills);
-          }
-          if (Array.isArray(d.savingsGoals)) {
-            savingsGoals = sanitizeGoals(d.savingsGoals);
-            writeJson(GOALS_KEY, savingsGoals);
-          }
-          if (Array.isArray(d.loans)) {
-            loans = sanitizeLoans(d.loans);
-            writeJson(LOANS_KEY, loans);
-          }
-          if (d.monthlyBudgets && typeof d.monthlyBudgets === "object") {
-            monthlyBudgets = sanitizeMonthlyBudgets(d.monthlyBudgets);
-            writeJson(MONTHLY_BUDGETS_KEY, monthlyBudgets);
-          }
-          if (typeof d.budgetLimit === "number" && d.budgetLimit >= 0) {
-            budgetLimit = d.budgetLimit;
-            writeStr(BUDGET_KEY, String(budgetLimit));
-          }
-          if (d.theme === "dark" || d.theme === "light") {
-            applyTheme(d.theme);
-            writeStr(THEME_KEY, d.theme);
-          }
-          stopEdit(); stopNwEdit(); stopLoanEdit();
-          render(); renderPlanning(); renderLoans(); renderNetWorth();
-          showPopupToast("সব ডেটা সফলভাবে রিস্টোর হয়েছে!", "success");
+          if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("Invalid");
+
+          const hasKnownField = [
+            "expenses", "netWorthItems", "recurringBills", "savingsGoals", "loans",
+            "monthlyBudgets", "budgetLimit", "budgetLock", "theme"
+          ].some((k) => Object.prototype.hasOwnProperty.call(d, k));
+          if (!hasKnownField) throw new Error("Invalid");
+
+          const nextExpenses = Array.isArray(d.expenses) ? sanitizeExpenses(d.expenses) : null;
+          const nextNetWorth = Array.isArray(d.netWorthItems) ? sanitizeNetWorth(d.netWorthItems) : null;
+          const nextRecurring = Array.isArray(d.recurringBills) ? sanitizeRecurring(d.recurringBills) : null;
+          const nextGoals = Array.isArray(d.savingsGoals) ? sanitizeGoals(d.savingsGoals) : null;
+          const nextLoans = Array.isArray(d.loans) ? sanitizeLoans(d.loans) : null;
+
+          const parts = [];
+          if (nextExpenses) parts.push(toBnDigits(nextExpenses.length) + "টি লেনদেন");
+          if (nextRecurring) parts.push(toBnDigits(nextRecurring.length) + "টি ফিক্সড বিল");
+          if (nextGoals) parts.push(toBnDigits(nextGoals.length) + "টি সঞ্চয় লক্ষ্য");
+          if (nextLoans) parts.push(toBnDigits(nextLoans.length) + "টি ঋণ");
+          if (nextNetWorth) parts.push(toBnDigits(nextNetWorth.length) + "টি সম্পদ-দায়");
+          const summaryStr = parts.length > 0 ? parts.join(", ") : "সেটিংস ও বাজেট তথ্য";
+
+          openAppModal({
+            icon: "📥",
+            iconType: "warning",
+            title: "ব্যাকআপ রিস্টোর নিশ্চিত করুন",
+            text: "এই ফাইলে পাওয়া গেছে: " + summaryStr + "। বর্তমান ডেটা প্রতিস্থাপন করে রিস্টোর করবেন?",
+            confirmText: "হ্যাঁ, রিস্টোর করুন",
+            cancelText: "বাতিল",
+            danger: true,
+            onConfirm: () => {
+              if (nextExpenses) {
+                expenses = nextExpenses;
+                sortExpensesInPlace();
+                writeJson(EXPENSES_KEY, expenses);
+              }
+              if (nextNetWorth) {
+                netWorthItems = nextNetWorth;
+                writeJson(NETWORTH_KEY, netWorthItems);
+              }
+              if (nextRecurring) {
+                recurringBills = nextRecurring;
+                writeJson(RECURRING_KEY, recurringBills);
+              }
+              if (nextGoals) {
+                savingsGoals = nextGoals;
+                writeJson(GOALS_KEY, savingsGoals);
+              }
+              if (nextLoans) {
+                loans = nextLoans;
+                writeJson(LOANS_KEY, loans);
+              }
+              if (d.monthlyBudgets && typeof d.monthlyBudgets === "object") {
+                monthlyBudgets = sanitizeMonthlyBudgets(d.monthlyBudgets);
+                writeJson(MONTHLY_BUDGETS_KEY, monthlyBudgets);
+              }
+              if (typeof d.budgetLimit === "number" && d.budgetLimit >= 0) {
+                budgetLimit = d.budgetLimit;
+                writeStr(BUDGET_KEY, String(budgetLimit));
+              }
+              if (d.budgetLock && typeof d.budgetLock === "object") {
+                budgetLock = sanitizeBudgetLock(d.budgetLock);
+                writeJson(BUDGET_LOCK_KEY, budgetLock);
+                applyBudgetLockUI();
+              }
+              if (d.theme === "dark" || d.theme === "light") {
+                applyTheme(d.theme);
+                writeStr(THEME_KEY, d.theme);
+              }
+              stopEdit(); stopNwEdit(); stopLoanEdit();
+              render(); renderPlanning(); renderLoans(); renderNetWorth();
+              updateBackupStatusUI();
+              showPopupToast("সব ডেটা সফলভাবে রিস্টোর হয়েছে!", "success");
+            }
+          });
         } catch (err) {
           showPopupToast("সঠিক JSON ব্যাকআপ ফাইল নির্বাচন করুন।", "error");
         } finally {
@@ -3329,6 +4259,7 @@
       applyTheme(next); writeStr(THEME_KEY, next);
     });
     printReportBtn.addEventListener("click", () => window.print());
+    budgetLockBtn.addEventListener("click", openBudgetLockModal);
 
     typeExpenseBtn.addEventListener("click", () => setEntryType("expense"));
     typeIncomeBtn.addEventListener("click", () => setEntryType("income"));
@@ -3345,7 +4276,31 @@
 
       const targetMonth = getMonthKey(date);
       const targetLimit = getBudgetLimitForMonth(targetMonth);
-      const prevLevel = getBudgetAlertLevel(getSpentForMonth(targetMonth), targetLimit);
+      const prevSpent = getSpentForMonth(targetMonth);
+      const prevLevel = getBudgetAlertLevel(prevSpent, targetLimit);
+
+      if (entryType === "expense" && budgetLock.locked && budgetLock.blockOverspend && targetLimit > 0) {
+        let existingSameMonthAmt = 0;
+        if (editingId !== null) {
+          const prevItem = expenses.find((i) => i.id === editingId);
+          if (prevItem && prevItem.type !== "income" && getMonthKey(prevItem.date) === targetMonth) {
+            existingSameMonthAmt = prevItem.amount;
+          }
+        }
+        const projectedSpent = prevSpent - existingSameMonthAmt + amount;
+        if (projectedSpent > targetLimit) {
+          const monthText = targetMonth ? formatMonthLabelBn(targetMonth) + " মাসের " : "";
+          openAppModal({
+            icon: "🚫",
+            iconType: "danger",
+            title: "বাজেট ব্লক চালু আছে!",
+            text: monthText + "নির্ধারিত বাজেট (" + formatMoney(targetLimit) + ") লক ও ব্লক করা আছে। এই খরচটি যোগ করলে মোট ব্যয় " + formatMoney(projectedSpent) + " হয়ে যাবে। যোগ করতে হলে আগে বাজেট আনলক করুন।",
+            confirmText: "বুঝেছি",
+            showCancel: false
+          });
+          return;
+        }
+      }
 
       if (editingId !== null) {
         expenses = expenses.map((i) => i.id === editingId ? { id: i.id, type: entryType, name, amount, category, date } : i);
@@ -3358,6 +4313,7 @@
         showPopupToast((entryType === "income" ? "আয় যোগ হয়েছে: " : "ব্যয় যোগ হয়েছে: ") + formatMoney(amount), "success");
       }
       render();
+      updateBackupStatusUI();
 
       if (entryType === "expense" && targetLimit > 0) {
         const newSpent = getSpentForMonth(targetMonth);
@@ -3383,6 +4339,10 @@
     cancelEditBtn.addEventListener("click", () => { stopEdit(); render(); });
 
     budgetLimitInput.addEventListener("input", () => {
+      if (budgetLock.locked) {
+        syncBudgetInputDisplay(true);
+        return;
+      }
       const raw = budgetLimitInput.value.trim();
       if (activeMonth === "All") {
         const v = parseFloat(raw);
@@ -3400,6 +4360,32 @@
       render();
     });
     budgetLimitInput.addEventListener("blur", () => { syncBudgetInputDisplay(true); });
+
+    function stepMonth(delta) {
+      const monthVals = Array.from(monthFilterSelect.options)
+        .map((o) => o.value)
+        .filter((v) => v !== "All");
+      if (monthVals.length === 0) return;
+      if (activeMonth === "All") {
+        const cur = getTodayISO().slice(0, 7);
+        activeMonth = monthVals.includes(cur) ? cur : monthVals[monthVals.length - 1];
+      } else {
+        const idx = monthVals.indexOf(activeMonth);
+        if (idx === -1) {
+          activeMonth = monthVals[monthVals.length - 1];
+        } else {
+          const nextIdx = Math.max(0, Math.min(monthVals.length - 1, idx + delta));
+          activeMonth = monthVals[nextIdx];
+        }
+      }
+      monthFilterSelect.value = activeMonth;
+      syncBudgetInputDisplay(true);
+      updateApplyRecurringLabel();
+      render();
+    }
+
+    prevMonthBtn.addEventListener("click", () => stepMonth(-1));
+    nextMonthBtn.addEventListener("click", () => stepMonth(1));
 
     monthFilterSelect.addEventListener("change", () => {
       activeMonth = monthFilterSelect.value;
@@ -3422,8 +4408,21 @@
         text: "আপনার সংরক্ষিত সব আয়-ব্যয়ের হিসাব মুছে যাবে। আগে চাইলে ব্যাকআপ ডাউনলোড করে নিন।",
         confirmText: "হ্যাঁ, সব মুছুন", cancelText: "না, থাকুক", danger: true,
         onConfirm: () => {
+          const snapshot = expenses.slice();
           expenses = []; writeJson(EXPENSES_KEY, expenses); stopEdit(); render();
-          showPopupToast("সব লেনদেন মুছে ফেলা হয়েছে।", "warning");
+          updateBackupStatusUI();
+          showPopupToast("সব লেনদেন মুছে ফেলা হয়েছে।", "warning", {
+            label: "ফেরত আনুন",
+            duration: 6000,
+            onClick: () => {
+              expenses = snapshot;
+              sortExpensesInPlace();
+              writeJson(EXPENSES_KEY, expenses);
+              render();
+              updateBackupStatusUI();
+              showPopupToast("সব লেনদেন ফিরিয়ে আনা হয়েছে।", "success");
+            }
+          });
         }
       });
     });
@@ -3439,6 +4438,7 @@
       writeJson(RECURRING_KEY, recurringBills);
       recNameInput.value = ""; recAmountInput.value = "";
       renderRecurring();
+      updateBackupStatusUI();
       showPopupToast("ফিক্সড বিল সেভ হয়েছে।", "success");
     });
 
@@ -3458,6 +4458,21 @@
 
       const billsToAdd = missingBills.length > 0 ? missingBills : recurringBills;
       const totalAmt = billsToAdd.reduce((s, b) => s + b.amount, 0);
+
+      const targetLimit = getBudgetLimitForMonth(targetMonth);
+      const currentSpent = getSpentForMonth(targetMonth);
+      if (budgetLock.locked && budgetLock.blockOverspend && targetLimit > 0 && (currentSpent + totalAmt) > targetLimit) {
+        openAppModal({
+          icon: "🚫",
+          iconType: "danger",
+          title: "বাজেট ব্লক চালু আছে!",
+          text: monthLabel + " মাসের বাজেট (" + formatMoney(targetLimit) + ") ব্লক করা আছে। এই ফিক্সড বিলগুলো (" + formatMoney(totalAmt) + ") যোগ করলে মোট ব্যয় " + formatMoney(currentSpent + totalAmt) + " হয়ে যাবে।",
+          confirmText: "বুঝেছি",
+          showCancel: false
+        });
+        return;
+      }
+
       let modalText = monthLabel + " মাসে " + toBnDigits(billsToAdd.length) + "টি ফিক্সড বিল (মোট " + formatMoney(totalAmt) + ") যোগ করবেন?";
       let modalIconType = "info";
       if (missingBills.length === 0) {
@@ -3482,6 +4497,7 @@
           writeJson(EXPENSES_KEY, expenses);
           render();
           renderYearlyOverview();
+          updateBackupStatusUI();
           showPopupToast(monthLabel + " মাসে " + toBnDigits(billsToAdd.length) + "টি ফিক্সড বিল যোগ হয়েছে!", "success");
         }
       });
@@ -3498,6 +4514,7 @@
       writeJson(GOALS_KEY, savingsGoals);
       goalNameInput.value = ""; goalTargetInput.value = ""; goalSavedInput.value = "";
       renderGoals();
+      updateBackupStatusUI();
       showPopupToast("সঞ্চয় লক্ষ্য যোগ হয়েছে!", "success");
     });
 
@@ -3531,6 +4548,7 @@
         showPopupToast("ঋণ হিসাব যোগ হয়েছে!", "success");
       }
       renderLoans();
+      updateBackupStatusUI();
     });
 
     nwTypeAssetBtn.addEventListener("click", () => setNwType("asset"));
@@ -3553,12 +4571,36 @@
         showPopupToast((nwType === "liability" ? "দায় যোগ হয়েছে: " : "সম্পদ যোগ হয়েছে: ") + formatMoney(amount), "success");
       }
       renderNetWorth();
+      updateBackupStatusUI();
     });
 
     nwCancelEditBtn.addEventListener("click", () => { stopNwEdit(); renderNetWorth(); });
 
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installAppBtn.classList.remove("install-btn-hidden");
+    });
+
+    installAppBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch (e) {}
+      deferredInstallPrompt = null;
+      installAppBtn.classList.add("install-btn-hidden");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      installAppBtn.classList.add("install-btn-hidden");
+      showPopupToast("অ্যাপটি সফলভাবে ইনস্টল হয়েছে!", "success");
+    });
+
     applyTheme(readStr(THEME_KEY, "light"));
     updatePinButtonUI();
+    applyBudgetLockUI();
     itemDateInput.value = getTodayISO();
     populateFilterCategories();
     fillExpenseCategorySelect(recCategorySelect);
@@ -3569,13 +4611,22 @@
     renderPlanning();
     renderLoans();
     renderNetWorth();
+    updateBackupStatusUI();
 
     if (savedPin) {
-      lockScreenEl.classList.add("visible");
-      document.body.classList.add("is-app-locked");
-      unlockPinInput.focus();
+      lockAppNow();
     }
     if ("serviceWorker" in navigator) {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (hadController) {
+          showPopupToast("অ্যাপের নতুন আপডেট প্রস্তুত!", "success", {
+            label: "রিফ্রেশ",
+            duration: 8000,
+            onClick: () => window.location.reload()
+          });
+        }
+      });
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
