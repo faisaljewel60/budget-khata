@@ -2512,8 +2512,34 @@
       return arr.buffer;
     }
 
+    let pendingAndroidBioResolve = null;
+    window.__onAndroidBioResult = (ok) => {
+      const resolve = pendingAndroidBioResolve;
+      pendingAndroidBioResolve = null;
+      if (resolve) resolve(Boolean(ok));
+    };
+
+    function promptAndroidBiometric(title, subtitle) {
+      return new Promise((resolve) => {
+        if (!window.AndroidBridge || typeof window.AndroidBridge.authenticateBiometric !== "function") {
+          resolve(false);
+          return;
+        }
+        pendingAndroidBioResolve = resolve;
+        try {
+          window.AndroidBridge.authenticateBiometric(title || "বায়োমেট্রিক যাচাই", subtitle || "");
+        } catch (e) {
+          pendingAndroidBioResolve = null;
+          resolve(false);
+        }
+      });
+    }
+
     async function isBiometricSupported() {
       try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.isBiometricAvailable === "function") {
+          return Boolean(window.AndroidBridge.isBiometricAvailable());
+        }
         if (!window.isSecureContext || typeof PublicKeyCredential === "undefined") return false;
         if (!navigator.credentials || typeof navigator.credentials.create !== "function") return false;
         if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === "function") {
@@ -2529,6 +2555,18 @@
       const supported = await isBiometricSupported();
       if (!supported) {
         showPopupToast("এই ডিভাইস বা ব্রাউজারে বায়োমেট্রিক লক সাপোর্ট নেই (HTTPS ও ফোনের স্ক্রিন লক প্রয়োজন)।", "error");
+        return false;
+      }
+      if (window.AndroidBridge && typeof window.AndroidBridge.authenticateBiometric === "function") {
+        const ok = await promptAndroidBiometric("বায়োমেট্রিক লক চালু করুন", "নিশ্চিত করতে আপনার ফিঙ্গারপ্রিন্ট বা ফেস দিন");
+        if (ok) {
+          bioCredId = "android-native-bio";
+          writeStr(BIO_CRED_KEY, bioCredId);
+          updatePinButtonUI();
+          showPopupToast("ফিঙ্গারপ্রিন্ট / ফেস লক চালু হয়েছে!", "success");
+          return true;
+        }
+        showPopupToast("বায়োমেট্রিক সেটআপ বাতিল হয়েছে বা সম্পন্ন করা যায়নি।", "warning");
         return false;
       }
       try {
@@ -2592,6 +2630,17 @@
 
     async function tryBiometricUnlock() {
       if (!bioCredId) return;
+      if (bioCredId === "android-native-bio" && window.AndroidBridge && typeof window.AndroidBridge.authenticateBiometric === "function") {
+        const ok = await promptAndroidBiometric("বাজেট খাতা আনলক", "খুলতে ফিঙ্গারপ্রিন্ট বা ফেস দিন");
+        if (ok) {
+          unlockApp("ফিঙ্গারপ্রিন্ট / ফেস লক যাচাই সফল! স্বাগতম।");
+        } else {
+          unlockErrorMsg.textContent = "বায়োমেট্রিক যাচাই হয়নি। আবার চেষ্টা করুন অথবা ৪ সংখ্যার পিন দিন।";
+          unlockErrorMsg.classList.add("visible");
+          unlockPinInput.focus();
+        }
+        return;
+      }
       try {
         const challenge = new Uint8Array(32);
         crypto.getRandomValues(challenge);
@@ -4200,6 +4249,24 @@
       }
     }
 
+    function downloadTextFile(filename, mimeType, content) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === "function") {
+        try {
+          return Boolean(window.AndroidBridge.saveFile(filename, mimeType, content));
+        } catch (e) {}
+      }
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      return true;
+    }
+
     exportCsvBtn.addEventListener("click", () => {
       const target = getFilteredPeriodItems();
       if (target.length === 0) return;
@@ -4207,14 +4274,15 @@
         escapeCsvCell(i.date), escapeCsvCell(i.type === "income" ? "আয়" : "ব্যয়"),
         escapeCsvCell(i.name), escapeCsvCell(catLabel(i.category)), escapeCsvCell(i.amount.toFixed(2))
       ].join(","));
-      const blob = new Blob(["\uFEFF" + ["তারিখ,ধরন,বিবরণ,খাত,পরিমাণ (টাকা)", ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
       const suffix = activeMonth !== "All"
         ? activeMonth
         : (activeYear !== "All" ? activeYear : "all-" + getTodayISO());
-      const a = document.createElement("a"); a.href = url; a.download = "budget-khata-" + suffix + ".csv";
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-      showPopupToast(toBnDigits(target.length) + "টি হিসাব CSV ফাইলে ডাউনলোড হয়েছে।", "success");
+      const ok = downloadTextFile(
+        "budget-khata-" + suffix + ".csv",
+        "text/csv;charset=utf-8;",
+        "\uFEFF" + ["তারিখ,ধরন,বিবরণ,খাত,পরিমাণ (টাকা)", ...rows].join("\n")
+      );
+      if (ok) showPopupToast(toBnDigits(target.length) + "টি হিসাব CSV ফাইলে ডাউনলোড হয়েছে।", "success");
     });
 
     exportNwCsvBtn.addEventListener("click", () => {
@@ -4223,17 +4291,18 @@
         escapeCsvCell(i.type === "asset" ? "সম্পদ" : "দায়"),
         escapeCsvCell(i.name), escapeCsvCell(catLabel(i.category)), escapeCsvCell(i.amount.toFixed(2))
       ].join(","));
-      const blob = new Blob(["\uFEFF" + ["ধরন,নাম,খাত,মূল্য (টাকা)", ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = "shompod-day-" + getTodayISO() + ".csv";
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-      showPopupToast("সম্পদ-দায় CSV ডাউনলোড হয়েছে।", "success");
+      const ok = downloadTextFile(
+        "shompod-day-" + getTodayISO() + ".csv",
+        "text/csv;charset=utf-8;",
+        "\uFEFF" + ["ধরন,নাম,খাত,মূল্য (টাকা)", ...rows].join("\n")
+      );
+      if (ok) showPopupToast("সম্পদ-দায় CSV ডাউনলোড হয়েছে।", "success");
     });
 
     backupJsonBtn.addEventListener("click", () => {
       const nowISO = new Date().toISOString();
       const payload = {
-        version: 3.2,
+        version: 3.3,
         exportedAt: nowISO,
         budgetLimit,
         monthlyBudgets,
@@ -4241,14 +4310,17 @@
         theme: document.body.classList.contains("dark") ? "dark" : "light",
         expenses, netWorthItems, recurringBills, savingsGoals, loans
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = "budget-backup-" + getTodayISO() + ".json";
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-      lastBackupAt = nowISO;
-      writeStr(LAST_BACKUP_KEY, lastBackupAt);
-      updateBackupStatusUI();
-      showPopupToast("সম্পূর্ণ ব্যাকআপ ফাইল ডাউনলোড হয়েছে!", "success");
+      const ok = downloadTextFile(
+        "budget-backup-" + getTodayISO() + ".json",
+        "application/json",
+        JSON.stringify(payload, null, 2)
+      );
+      if (ok) {
+        lastBackupAt = nowISO;
+        writeStr(LAST_BACKUP_KEY, lastBackupAt);
+        updateBackupStatusUI();
+        showPopupToast("সম্পূর্ণ ব্যাকআপ ফাইল ডাউনলোড হয়েছে!", "success");
+      }
     });
 
     restoreJsonBtn.addEventListener("click", () => restoreFileInput.click());
@@ -4347,7 +4419,24 @@
       const next = document.body.classList.contains("dark") ? "light" : "dark";
       applyTheme(next); writeStr(THEME_KEY, next);
     });
-    printReportBtn.addEventListener("click", () => window.print());
+    printReportBtn.addEventListener("click", () => {
+      if (window.AndroidBridge && typeof window.AndroidBridge.printPage === "function") {
+        window.AndroidBridge.printPage();
+      } else {
+        window.print();
+      }
+    });
+    window.__handleAndroidBack = () => {
+      if (appModalEl.classList.contains("visible")) {
+        closeAppModal();
+        return true;
+      }
+      if (!panels.cashflow.classList.contains("active")) {
+        switchTab("cashflow");
+        return true;
+      }
+      return false;
+    };
     budgetLockBtn.addEventListener("click", openBudgetLockModal);
 
     typeExpenseBtn.addEventListener("click", () => setEntryType("expense"));
