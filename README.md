@@ -50,6 +50,9 @@ budget-khata/
 ├── icon-192-maskable.png
 ├── icon-512.png
 ├── icon-512-maskable.png
+├── downloads/
+│   ├── budget-khata-v3.3.0.apk
+│   └── budget-khata-v3.3.0.zip
 ├── README_BN.txt
 └── README.md
 ```
@@ -58,15 +61,21 @@ budget-khata/
 
 ## 🧾 প্রজেক্ট সম্পর্কে (About the Project)
 
-এই প্রজেক্টটি তৈরি করা হয়েছে দৈনন্দিন বাংলা হিসাব-নিকাশকে আরও সহজ, দ্রুত এবং অফলাইন-বান্ধব করার উদ্দেশ্যে। কোনো সার্ভার বা ইন্টারনেট ছাড়াই সব তথ্য ব্যবহারকারীর নিজের ডিভাইসে নিরাপদে সংরক্ষিত থাকে, এবং ফোনে সরাসরি **Chrome** বা **Samsung Browser** থেকে অ্যাপের মতো ইনস্টল করে ব্যবহার করা যায়।
+এই প্রজেক্টটি তৈরি করা হয়েছে দৈনন্দিন বাংলা হিসাব-নিকাশকে আরও সহজ, দ্রুত এবং অফলাইন-বান্ধব করার উদ্দেশ্যে। কোনো সার্ভার বা ইন্টারনেট ছাড়াই সব তথ্য ব্যবহারকারীর নিজের ডিভাইসে নিরাপদে সংরক্ষিত থাকে। Android ফোনে সরাসরি **APK** ডাউনলোড করে ইনস্টল করা যায়, অথবা Android ও iPhone/iPad (Safari) থেকে **PWA** হিসেবে হোম স্ক্রিনে ইনস্টল করে সম্পূর্ণ অফলাইনে ব্যবহার করা যায়।
 
 ---
 
-## 🌐 লাইভ ডেমো (Live Demo)
+## 🌐 লাইভ ডেমো ও সরাসরি ডাউনলোড (Live Demo & Direct Downloads)
 
 - 🔗 **লাইভ অ্যাপ (GitHub Pages):** https://faisaljewel60.github.io/budget-khata/
-- 📦 **সর্বশেষ রিলিজ (ZIP):** https://github.com/faisaljewel60/budget-khata/releases/latest
+- 📱 **Android APK সরাসরি ডাউনলোড (v3.3.0):** https://faisaljewel60.github.io/budget-khata/downloads/budget-khata-v3.3.0.apk
+- 📦 **সম্পূর্ণ অফলাইন প্যাকেজ (ZIP v3.3.0):** https://faisaljewel60.github.io/budget-khata/downloads/budget-khata-v3.3.0.zip
+- 🏷️ **সর্বশেষ রিলিজ (GitHub Releases):** https://github.com/faisaljewel60/budget-khata/releases/latest
 - 🐙 **GitHub রিপোজিটরি:** https://github.com/faisaljewel60/budget-khata
+
+### 📲 ইনস্টল নির্দেশিকা
+- **Android (APK):** উপরের `Android APK` লিংকে ক্লিক করে ডাউনলোড করুন → ফাইলে ট্যাপ করুন → *"Install unknown apps"* অনুমতি দিয়ে **Install** চাপুন (Android 7.0+ সাপোর্টেড, ১০০% অফলাইন, নেটিভ ফিঙ্গারপ্রিন্ট/ফেস লক, CSV/JSON ডাউনলোড ও প্রিন্ট/PDF সাপোর্টসহ)।
+- **iPhone / iPad (iOS):** `.apk` ফাইল iOS-এ চলে না। iPhone/iPad-এ অ্যাপের মতো ব্যবহার করতে **Safari**-তে https://faisaljewel60.github.io/budget-khata/ খুলে **Share (`⬆️`) → Add to Home Screen** চাপুন।
 
 ---
 
