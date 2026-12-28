@@ -1308,10 +1308,21 @@
 
     @media print {
       body { background: #ffffff !important; color: #000000 !important; padding: 0; }
+      body.is-app-locked .app-container { display: none !important; }
+      body.is-app-locked .lock-screen {
+        display: flex !important;
+        position: static;
+        min-height: 100vh;
+        background: #ffffff !important;
+      }
+      body.is-app-locked .lock-card { box-shadow: none; border: 1px solid #cbd5e1; }
+      body.is-app-locked #unlockPinInput,
+      body.is-app-locked #unlockBtn,
+      body.is-app-locked #unlockErrorMsg { display: none !important; }
       .app-container { box-shadow: none; max-width: 100%; padding: 12px; }
       .header-actions, .view-tabs, .expense-form, .search-wrap, .footer-actions,
       .backup-bar, .icon-btn, .quick-btn, .popup-toast, .modal-backdrop, .lock-screen,
-      .budget-input-wrap, #printReportBtn { display: none !important; }
+      .budget-input-wrap, #printReportBtn, #overviewYearFilter { display: none !important; }
       .view-panel { display: block !important; page-break-inside: avoid; margin-bottom: 18px; }
       .total-card, .nw-card, .loan-card { background: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #cbd5e1; }
       .split-value.income-val, .split-value.expense-val { color: #0f172a !important; }
@@ -1380,7 +1391,7 @@
         <div class="month-bar-left">
           <label for="monthFilter">মাস:</label>
           <select id="monthFilter" class="month-select" aria-label="মাস অনুযায়ী ফিল্টার">
-            <option value="All">সব ১২ মাস</option>
+            <option value="All">সব মাস (সর্বমোট)</option>
           </select>
         </div>
         <button type="button" class="secondary-btn" id="printReportBtn">🖨️ প্রিন্ট / PDF</button>
@@ -1509,9 +1520,12 @@
       <section class="sub-card">
         <div class="sub-card-header">
           <h2 id="yearlyCardTitle">📅 ১২ মাসের সারসংক্ষেপ</h2>
-          <div class="year-legend">
-            <span><span class="legend-dot" style="background:#16a34a;"></span>আয়</span>
-            <span><span class="legend-dot" style="background:#ef4444;"></span>ব্যয়</span>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <select id="overviewYearFilter" class="filter-select" aria-label="বছর নির্বাচন"></select>
+            <div class="year-legend">
+              <span><span class="legend-dot" style="background:#16a34a;"></span>আয়</span>
+              <span><span class="legend-dot" style="background:#ef4444;"></span>ব্যয়</span>
+            </div>
           </div>
         </div>
         <div class="annual-summary-strip" id="annualSummaryStrip"></div>
@@ -1981,7 +1995,12 @@
       return clean;
     }
 
+    function sortExpensesInPlace() {
+      expenses.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    }
+
     let expenses = sanitizeExpenses(readJson(EXPENSES_KEY, []));
+    sortExpensesInPlace();
     let budgetLimit = Number(readStr(BUDGET_KEY, "5000"));
     if (!Number.isFinite(budgetLimit) || budgetLimit < 0) budgetLimit = 5000;
     let monthlyBudgets = sanitizeMonthlyBudgets(readJson(MONTHLY_BUDGETS_KEY, {}));
@@ -1994,6 +2013,7 @@
     let entryType = "expense";
     let activeFilter = "All";
     let activeMonth = "All";
+    let activeOverviewYear = new Date().getFullYear();
     let searchQuery = "";
     let editingId = null;
     let nwType = "asset";
@@ -2087,6 +2107,17 @@
       }
     });
     appModalEl.addEventListener("click", (e) => { if (e.target === appModalEl) closeAppModal(); });
+    modalExtraEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) {
+        e.preventDefault();
+        modalConfirmBtn.click();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && appModalEl.classList.contains("visible")) {
+        closeAppModal();
+      }
+    });
 
     function applyTheme(theme) {
       const isDark = theme === "dark";
@@ -2119,6 +2150,7 @@
       const entered = unlockPinInput.value.trim();
       if (entered === savedPin) {
         lockScreenEl.classList.remove("visible");
+        document.body.classList.remove("is-app-locked");
         unlockPinInput.value = "";
         unlockErrorMsg.classList.remove("visible");
         showPopupToast("স্বাগতম! অ্যাপ আনলক হয়েছে।", "success");
@@ -2159,12 +2191,6 @@
         input.placeholder = "৪ সংখ্যার পিন (যেমন 1234)";
         input.style.textAlign = "center";
         input.style.letterSpacing = "0.25em";
-        input.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            modalConfirmBtn.click();
-          }
-        });
         wrap.appendChild(input);
 
         openAppModal({
@@ -2233,15 +2259,40 @@
     const exportCsvBtn = document.getElementById("exportCsvBtn");
     const clearAllBtn = document.getElementById("clearAllBtn");
 
-    function getActiveBudgetLimit() {
-      if (activeMonth !== "All" && Object.prototype.hasOwnProperty.call(monthlyBudgets, activeMonth)) {
-        return monthlyBudgets[activeMonth];
+    function getBudgetLimitForMonth(monthKey) {
+      if (monthKey && monthKey !== "All" && Object.prototype.hasOwnProperty.call(monthlyBudgets, monthKey)) {
+        return monthlyBudgets[monthKey];
       }
       return budgetLimit;
     }
 
-    function getSpentForCurrentMonth() {
-      return (activeMonth === "All" ? expenses : expenses.filter((i) => getMonthKey(i.date) === activeMonth))
+    function getActiveBudgetLimit() {
+      return getBudgetLimitForMonth(activeMonth);
+    }
+
+    function getActiveBudgetSummary() {
+      if (activeMonth !== "All") {
+        return { limit: getBudgetLimitForMonth(activeMonth), monthCount: 1 };
+      }
+      const expenseMonths = new Set();
+      expenses.forEach((i) => {
+        if (i.type !== "income") {
+          const k = getMonthKey(i.date);
+          if (k && /^\d{4}-\d{2}$/.test(k)) expenseMonths.add(k);
+        }
+      });
+      if (expenseMonths.size === 0) {
+        return { limit: budgetLimit, monthCount: 1 };
+      }
+      let totalLimit = 0;
+      expenseMonths.forEach((m) => {
+        totalLimit += getBudgetLimitForMonth(m);
+      });
+      return { limit: totalLimit, monthCount: expenseMonths.size };
+    }
+
+    function getSpentForMonth(monthKey) {
+      return (monthKey === "All" ? expenses : expenses.filter((i) => getMonthKey(i.date) === monthKey))
         .filter((i) => i.type !== "income")
         .reduce((s, i) => s + i.amount, 0);
     }
@@ -2254,11 +2305,13 @@
       return "";
     }
 
-    function syncBudgetInputDisplay() {
-      const activeLimit = getActiveBudgetLimit();
-      budgetLimitInput.value = activeLimit > 0 ? activeLimit : "";
+    function syncBudgetInputDisplay(force) {
+      const displayLimit = activeMonth === "All" ? budgetLimit : getBudgetLimitForMonth(activeMonth);
+      if (force || document.activeElement !== budgetLimitInput) {
+        budgetLimitInput.value = displayLimit > 0 ? displayLimit : "";
+      }
       if (activeMonth === "All") {
-        budgetLimitLabel.textContent = "খরচের বাজেট (ডিফল্ট ৳)";
+        budgetLimitLabel.textContent = "মাসিক বাজেট (ডিফল্ট ৳)";
       } else {
         const hasOwn = Object.prototype.hasOwnProperty.call(monthlyBudgets, activeMonth);
         budgetLimitLabel.textContent = hasOwn ? "এই মাসের বাজেট (৳)" : "মাসের বাজেট (ডিফল্ট ৳)";
@@ -2341,11 +2394,14 @@
         const k = getMonthKey(i.date);
         if (k && /^\d{4}-\d{2}$/.test(k)) set.add(k);
       });
+      Object.keys(monthlyBudgets).forEach((k) => {
+        if (/^\d{4}-\d{2}$/.test(k)) set.add(k);
+      });
       const sorted = Array.from(set).sort();
       if (activeMonth !== "All" && !set.has(activeMonth)) activeMonth = "All";
       monthFilterSelect.innerHTML = "";
       const all = document.createElement("option");
-      all.value = "All"; all.textContent = "সব ১২ মাস";
+      all.value = "All"; all.textContent = "সব মাস (সর্বমোট)";
       monthFilterSelect.appendChild(all);
       sorted.forEach((k) => {
         const o = document.createElement("option");
@@ -2388,7 +2444,7 @@
     }
 
     function updateBudgetBar(totalSpent) {
-      const limit = getActiveBudgetLimit();
+      const { limit, monthCount } = getActiveBudgetSummary();
       progressFill.classList.remove("warning", "over");
       if (!limit || limit <= 0) {
         progressFill.style.width = "0%";
@@ -2398,7 +2454,10 @@
       }
       const pct = (totalSpent / limit) * 100;
       progressFill.style.width = Math.min(pct, 100).toFixed(1) + "%";
-      budgetPercentEl.textContent = toBnDigits(Math.round(pct)) + "% বাজেট ব্যবহৃত";
+      const scopeSuffix = activeMonth === "All" && monthCount > 1
+        ? " (" + toBnDigits(monthCount) + " মাস)"
+        : "";
+      budgetPercentEl.textContent = toBnDigits(Math.round(pct)) + "% বাজেট ব্যবহৃত" + scopeSuffix;
       const rem = limit - totalSpent;
       if (rem < 0) {
         progressFill.classList.add("over");
@@ -2509,8 +2568,26 @@
       itemCountEl.textContent = toBnDigits(visible.length) + "টি হিসাব";
 
       if (activeFilter !== "All" || q) {
-        filteredLabelEl.textContent = q && activeFilter === "All" ? "খুঁজে পাওয়া মোট" : label;
-        filteredTotalEl.textContent = formatMoney(visible.reduce((s, i) => s + i.amount, 0));
+        if (activeFilter === "All" && q) {
+          const fInc = visible.filter((i) => i.type === "income").reduce((s, i) => s + i.amount, 0);
+          const fExp = visible.filter((i) => i.type !== "income").reduce((s, i) => s + i.amount, 0);
+          if (fInc > 0 && fExp > 0) {
+            filteredLabelEl.textContent = "খুঁজে পাওয়া নিট (আয় " + formatMoney(fInc) + " • ব্যয় " + formatMoney(fExp) + ")";
+            filteredTotalEl.textContent = formatMoney(fInc - fExp);
+          } else if (fInc > 0) {
+            filteredLabelEl.textContent = "খুঁজে পাওয়া আয়";
+            filteredTotalEl.textContent = formatMoney(fInc);
+          } else if (fExp > 0) {
+            filteredLabelEl.textContent = "খুঁজে পাওয়া ব্যয়";
+            filteredTotalEl.textContent = formatMoney(fExp);
+          } else {
+            filteredLabelEl.textContent = "খুঁজে পাওয়া মোট";
+            filteredTotalEl.textContent = formatMoney(0);
+          }
+        } else {
+          filteredLabelEl.textContent = label;
+          filteredTotalEl.textContent = formatMoney(visible.reduce((s, i) => s + i.amount, 0));
+        }
         filteredSummaryEl.classList.add("visible");
       } else {
         filteredSummaryEl.classList.remove("visible");
@@ -2563,6 +2640,7 @@
     }
 
     const yearlyCardTitle = document.getElementById("yearlyCardTitle");
+    const overviewYearFilter = document.getElementById("overviewYearFilter");
     const annualSummaryStrip = document.getElementById("annualSummaryStrip");
     const yearlyOverviewGrid = document.getElementById("yearlyOverviewGrid");
     const recNameInput = document.getElementById("recName");
@@ -2578,8 +2656,40 @@
     const addGoalBtn = document.getElementById("addGoalBtn");
     const goalsListEl = document.getElementById("goalsList");
 
+    function getRecurringTargetMonth() {
+      return activeMonth !== "All" ? activeMonth : getTodayISO().slice(0, 7);
+    }
+
+    function updateApplyRecurringLabel() {
+      const targetMonth = getRecurringTargetMonth();
+      const currentMonth = getTodayISO().slice(0, 7);
+      applyRecurringBtn.textContent = targetMonth === currentMonth
+        ? "+ চলতি মাসে যোগ করুন"
+        : "+ " + formatMonthLabelBn(targetMonth) + "-এ যোগ করুন";
+    }
+
+    function updateOverviewYearOptions() {
+      const currentYr = new Date().getFullYear();
+      const years = new Set([currentYr]);
+      expenses.forEach((i) => {
+        const y = Number(String(i.date || "").slice(0, 4));
+        if (Number.isInteger(y) && y >= 1970 && y <= 2100) years.add(y);
+      });
+      const sortedYears = Array.from(years).sort((a, b) => b - a);
+      if (!years.has(activeOverviewYear)) activeOverviewYear = currentYr;
+      overviewYearFilter.innerHTML = "";
+      sortedYears.forEach((y) => {
+        const o = document.createElement("option");
+        o.value = String(y);
+        o.textContent = toBnDigits(y) + " সাল";
+        overviewYearFilter.appendChild(o);
+      });
+      overviewYearFilter.value = String(activeOverviewYear);
+    }
+
     function renderYearlyOverview() {
-      const yr = new Date().getFullYear();
+      updateOverviewYearOptions();
+      const yr = activeOverviewYear;
       yearlyCardTitle.textContent = "📅 " + toBnDigits(yr) + " সালের ১২ মাসের সারসংক্ষেপ";
       const monthly = [];
       let maxVal = 1;
@@ -2675,6 +2785,7 @@
     }
 
     function renderRecurring() {
+      updateApplyRecurringLabel();
       recurringListEl.innerHTML = "";
       if (recurringBills.length === 0) {
         recurringListEl.innerHTML = '<li class="empty-state">কোনো ফিক্সড বিল সেভ করা নেই।</li>';
@@ -2952,10 +3063,15 @@
               onConfirm: () => {
                 const v = parseFloat(inp.value);
                 if (!Number.isFinite(v) || v <= 0) { showPopupToast("সঠিক পরিমাণ লিখুন।", "error"); return false; }
-                l.paid = Math.min(l.amount, (l.paid || 0) + v);
+                const prevPaid = l.paid || 0;
+                const applied = Math.min(v, Math.max(0, l.amount - prevPaid));
+                l.paid = prevPaid + applied;
                 writeJson(LOANS_KEY, loans);
                 renderLoans();
-                showPopupToast("পরিশোধ আপডেট হয়েছে: " + formatMoney(v), "success");
+                const msg = v > applied
+                  ? "ঋণ সম্পূর্ণ পরিশোধ হয়েছে: " + formatMoney(applied)
+                  : "পরিশোধ আপডেট হয়েছে: " + formatMoney(applied);
+                showPopupToast(msg, "success");
               }
             });
           });
@@ -3165,6 +3281,7 @@
           if (!d || typeof d !== "object") throw new Error("Invalid");
           if (Array.isArray(d.expenses)) {
             expenses = sanitizeExpenses(d.expenses);
+            sortExpensesInPlace();
             writeJson(EXPENSES_KEY, expenses);
           }
           if (Array.isArray(d.netWorthItems)) {
@@ -3226,33 +3343,37 @@
       if (Number.isNaN(amount) || amount <= 0) { errorMsg.textContent = "অনুগ্রহ করে ০-এর বেশি পরিমাণ লিখুন।"; errorMsg.classList.add("visible"); itemAmountInput.focus(); return; }
       errorMsg.classList.remove("visible");
 
-      const activeLimit = getActiveBudgetLimit();
-      const prevLevel = getBudgetAlertLevel(getSpentForCurrentMonth(), activeLimit);
+      const targetMonth = getMonthKey(date);
+      const targetLimit = getBudgetLimitForMonth(targetMonth);
+      const prevLevel = getBudgetAlertLevel(getSpentForMonth(targetMonth), targetLimit);
 
       if (editingId !== null) {
         expenses = expenses.map((i) => i.id === editingId ? { id: i.id, type: entryType, name, amount, category, date } : i);
+        sortExpensesInPlace();
         writeJson(EXPENSES_KEY, expenses); stopEdit(); showPopupToast("হিসাব আপডেট হয়েছে।", "success");
       } else {
         expenses.unshift({ id: makeId(), type: entryType, name, amount, category, date });
+        sortExpensesInPlace();
         writeJson(EXPENSES_KEY, expenses); itemNameInput.value = ""; itemAmountInput.value = ""; itemNameInput.focus();
         showPopupToast((entryType === "income" ? "আয় যোগ হয়েছে: " : "ব্যয় যোগ হয়েছে: ") + formatMoney(amount), "success");
       }
       render();
 
-      if (entryType === "expense" && activeLimit > 0) {
-        const newSpent = getSpentForCurrentMonth();
-        const newLevel = getBudgetAlertLevel(newSpent, activeLimit);
-        const pct = (newSpent / activeLimit) * 100;
+      if (entryType === "expense" && targetLimit > 0) {
+        const newSpent = getSpentForMonth(targetMonth);
+        const newLevel = getBudgetAlertLevel(newSpent, targetLimit);
+        const pct = (newSpent / targetLimit) * 100;
+        const monthText = targetMonth ? formatMonthLabelBn(targetMonth) + " মাসের " : "";
         if (newLevel === "over" && prevLevel !== "over") {
           openAppModal({
             icon: "🚨", iconType: "danger", title: "বাজেট সীমা অতিক্রম করেছে!",
-            text: "মোট খরচ (" + formatMoney(newSpent) + ") নির্ধারিত বাজেট (" + formatMoney(activeLimit) + ") ছাড়িয়ে গেছে।",
+            text: monthText + "মোট খরচ (" + formatMoney(newSpent) + ") নির্ধারিত বাজেট (" + formatMoney(targetLimit) + ") ছাড়িয়ে গেছে।",
             confirmText: "বুঝেছি", showCancel: false
           });
         } else if (newLevel === "warn" && prevLevel === "") {
           openAppModal({
             icon: "⚠️", iconType: "warning", title: "বাজেটের ৮০% খরচ হয়ে গেছে",
-            text: "আপনি ইতিমধ্যেই বাজেটের " + toBnDigits(Math.round(pct)) + "% খরচ করেছেন।",
+            text: monthText + "বাজেটের " + toBnDigits(Math.round(pct)) + "% ইতিমধ্যেই খরচ হয়ে গেছে।",
             confirmText: "ঠিক আছে", showCancel: false
           });
         }
@@ -3278,8 +3399,19 @@
       }
       render();
     });
+    budgetLimitInput.addEventListener("blur", () => { syncBudgetInputDisplay(true); });
 
-    monthFilterSelect.addEventListener("change", () => { activeMonth = monthFilterSelect.value; render(); });
+    monthFilterSelect.addEventListener("change", () => {
+      activeMonth = monthFilterSelect.value;
+      syncBudgetInputDisplay(true);
+      updateApplyRecurringLabel();
+      render();
+    });
+    overviewYearFilter.addEventListener("change", () => {
+      const yr = Number(overviewYearFilter.value);
+      if (Number.isInteger(yr)) activeOverviewYear = yr;
+      renderYearlyOverview();
+    });
     categoryFilterSelect.addEventListener("change", () => { activeFilter = categoryFilterSelect.value; render(); });
     searchInput.addEventListener("input", () => { searchQuery = searchInput.value; render(); });
     searchClearBtn.addEventListener("click", () => { searchQuery = ""; searchInput.value = ""; searchInput.focus(); render(); });
@@ -3314,14 +3446,45 @@
       if (recurringBills.length === 0) {
         showPopupToast("আগে অন্তত একটি ফিক্সড বিল যোগ করুন।", "warning"); return;
       }
-      const dateStr = activeMonth === "All" ? getTodayISO() : activeMonth + "-01";
-      recurringBills.forEach((b) => {
-        expenses.unshift({ id: makeId(), type: "expense", name: b.name, amount: b.amount, category: b.category, date: dateStr });
+      const targetMonth = getRecurringTargetMonth();
+      const todayISO = getTodayISO();
+      const dateStr = targetMonth === todayISO.slice(0, 7) ? todayISO : targetMonth + "-01";
+      const monthLabel = formatMonthLabelBn(targetMonth);
+
+      const monthExpenses = expenses.filter((i) => i.type !== "income" && getMonthKey(i.date) === targetMonth);
+      const missingBills = recurringBills.filter((b) => !monthExpenses.some(
+        (e) => e.name === b.name && e.amount === b.amount && e.category === b.category
+      ));
+
+      const billsToAdd = missingBills.length > 0 ? missingBills : recurringBills;
+      const totalAmt = billsToAdd.reduce((s, b) => s + b.amount, 0);
+      let modalText = monthLabel + " মাসে " + toBnDigits(billsToAdd.length) + "টি ফিক্সড বিল (মোট " + formatMoney(totalAmt) + ") যোগ করবেন?";
+      let modalIconType = "info";
+      if (missingBills.length === 0) {
+        modalText = monthLabel + " মাসে এই সব ফিক্সড বিল আগেই যোগ করা আছে। তবুও কি আবার " + toBnDigits(recurringBills.length) + "টি বিল যোগ করতে চান?";
+        modalIconType = "warning";
+      } else if (missingBills.length < recurringBills.length) {
+        const skipped = recurringBills.length - missingBills.length;
+        modalText = monthLabel + " মাসে " + toBnDigits(skipped) + "টি বিল আগেই আছে। বাকি " + toBnDigits(missingBills.length) + "টি বিল (মোট " + formatMoney(totalAmt) + ") যোগ করবেন?";
+      }
+
+      openAppModal({
+        icon: "🔁",
+        iconType: modalIconType,
+        title: monthLabel + " — ফিক্সড বিল যোগ",
+        text: modalText,
+        confirmText: "যোগ করুন",
+        onConfirm: () => {
+          billsToAdd.forEach((b) => {
+            expenses.unshift({ id: makeId(), type: "expense", name: b.name, amount: b.amount, category: b.category, date: dateStr });
+          });
+          sortExpensesInPlace();
+          writeJson(EXPENSES_KEY, expenses);
+          render();
+          renderYearlyOverview();
+          showPopupToast(monthLabel + " মাসে " + toBnDigits(billsToAdd.length) + "টি ফিক্সড বিল যোগ হয়েছে!", "success");
+        }
       });
-      writeJson(EXPENSES_KEY, expenses);
-      render();
-      renderYearlyOverview();
-      showPopupToast(toBnDigits(recurringBills.length) + "টি ফিক্সড বিল আয়-ব্যয়ে যোগ হয়েছে!", "success");
     });
 
     addGoalBtn.addEventListener("click", () => {
@@ -3409,6 +3572,7 @@
 
     if (savedPin) {
       lockScreenEl.classList.add("visible");
+      document.body.classList.add("is-app-locked");
       unlockPinInput.focus();
     }
     if ("serviceWorker" in navigator) {
