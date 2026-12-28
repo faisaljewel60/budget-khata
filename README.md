@@ -35,7 +35,7 @@
 - **HTML5** — অ্যাপের কাঠামো এবং পিওর SVG ডোনাট চার্ট
 - **CSS3** — আধুনিক লেআউট, অ্যানিমেশন, ডার্ক মোড, রেসপন্সিভ ও প্রিন্ট ডিজাইন
 - **JavaScript (ES6)** — ডাইনামিক হিসাব, `localStorage` ডেটা স্টোরেজ ও ইনপুট স্যানিটাইজেশন
-- **PWA (Manifest & Service Worker)** — অফলাইন ক্যাশিং (`budget-khata-v3`) ও মোবাইলে ইনস্টলেশন সাপোর্ট
+- **PWA (Manifest & Service Worker)** — অফলাইন ক্যাশিং (`budget-khata-v3.1`) ও মোবাইলে ইনস্টলেশন সাপোর্ট
 
 ---
 
@@ -47,7 +47,9 @@ budget-khata/
 ├── manifest.json
 ├── sw.js
 ├── icon-192.png
+├── icon-192-maskable.png
 ├── icon-512.png
+├── icon-512-maskable.png
 ├── README_BN.txt
 └── README.md
 ```
