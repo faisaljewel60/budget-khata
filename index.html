@@ -161,8 +161,15 @@
     .month-bar-left {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       flex: 1;
+    }
+
+    .period-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .month-bar label {
@@ -172,12 +179,25 @@
       white-space: nowrap;
     }
 
-    .month-select {
+    .year-select {
       width: auto;
-      min-width: 145px;
+      min-width: 108px;
       padding: 7px 10px;
       font-size: 0.86rem;
       border-radius: 8px;
+    }
+
+    .month-select {
+      width: auto;
+      min-width: 122px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+      border-radius: 8px;
+    }
+
+    .month-select:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .month-nav-btn {
@@ -1625,12 +1645,20 @@
     <div class="view-panel active" id="panelCashflow" role="tabpanel" aria-labelledby="tabCashflow">
       <div class="month-bar">
         <div class="month-bar-left">
-          <label for="monthFilter">মাস:</label>
-          <button type="button" class="month-nav-btn" id="prevMonthBtn" title="আগের মাস" aria-label="আগের মাস">◀</button>
-          <select id="monthFilter" class="month-select" aria-label="মাস অনুযায়ী ফিল্টার">
-            <option value="All">সব মাস (সর্বমোট)</option>
-          </select>
-          <button type="button" class="month-nav-btn" id="nextMonthBtn" title="পরের মাস" aria-label="পরের মাস">▶</button>
+          <div class="period-group">
+            <label for="yearFilter">বছর:</label>
+            <select id="yearFilter" class="year-select" aria-label="বছর অনুযায়ী ফিল্টার">
+              <option value="All">সব বছর</option>
+            </select>
+          </div>
+          <div class="period-group">
+            <label for="monthFilter">মাস:</label>
+            <button type="button" class="month-nav-btn" id="prevMonthBtn" title="আগের মাস" aria-label="আগের মাস">◀</button>
+            <select id="monthFilter" class="month-select" aria-label="মাস অনুযায়ী ফিল্টার">
+              <option value="All">সব ১২ মাস</option>
+            </select>
+            <button type="button" class="month-nav-btn" id="nextMonthBtn" title="পরের মাস" aria-label="পরের মাস">▶</button>
+          </div>
         </div>
         <button type="button" class="secondary-btn" id="printReportBtn">🖨️ প্রিন্ট / PDF</button>
       </div>
@@ -2273,6 +2301,7 @@
 
     let entryType = "expense";
     let activeFilter = "All";
+    let activeYear = String(new Date().getFullYear());
     let activeMonth = "All";
     let activeOverviewYear = new Date().getFullYear();
     let searchQuery = "";
@@ -2798,6 +2827,7 @@
       }
     });
 
+    const yearFilterSelect = document.getElementById("yearFilter");
     const prevMonthBtn = document.getElementById("prevMonthBtn");
     const nextMonthBtn = document.getElementById("nextMonthBtn");
     const monthFilterSelect = document.getElementById("monthFilter");
@@ -2844,6 +2874,29 @@
     const exportCsvBtn = document.getElementById("exportCsvBtn");
     const clearAllBtn = document.getElementById("clearAllBtn");
 
+    function getAvailableYears() {
+      const currentYr = new Date().getFullYear();
+      const years = new Set();
+      for (let y = currentYr - 5; y <= currentYr + 10; y++) years.add(y);
+      expenses.forEach((i) => {
+        const y = Number(String(i.date || "").slice(0, 4));
+        if (Number.isInteger(y) && y >= 1970 && y <= 2100) years.add(y);
+      });
+      Object.keys(monthlyBudgets).forEach((k) => {
+        const y = Number(String(k).slice(0, 4));
+        if (Number.isInteger(y) && y >= 1970 && y <= 2100) years.add(y);
+      });
+      return Array.from(years).sort((a, b) => a - b);
+    }
+
+    function getFilteredPeriodItems() {
+      if (activeYear === "All") return expenses;
+      if (activeMonth === "All") {
+        return expenses.filter((i) => String(i.date || "").startsWith(activeYear + "-"));
+      }
+      return expenses.filter((i) => getMonthKey(i.date) === activeMonth);
+    }
+
     function getBudgetLimitForMonth(monthKey) {
       if (monthKey && monthKey !== "All" && Object.prototype.hasOwnProperty.call(monthlyBudgets, monthKey)) {
         return monthlyBudgets[monthKey];
@@ -2859,8 +2912,9 @@
       if (activeMonth !== "All") {
         return { limit: getBudgetLimitForMonth(activeMonth), monthCount: 1 };
       }
+      const periodItems = getFilteredPeriodItems();
       const expenseMonths = new Set();
-      expenses.forEach((i) => {
+      periodItems.forEach((i) => {
         if (i.type !== "income") {
           const k = getMonthKey(i.date);
           if (k && /^\d{4}-\d{2}$/.test(k)) expenseMonths.add(k);
@@ -3102,28 +3156,55 @@
     }
 
     function updateMonthOptions() {
-      const yr = new Date().getFullYear();
-      const set = new Set();
-      for (let m = 1; m <= 12; m++) set.add(yr + "-" + String(m).padStart(2, "0"));
-      expenses.forEach((i) => {
-        const k = getMonthKey(i.date);
-        if (k && /^\d{4}-\d{2}$/.test(k)) set.add(k);
-      });
-      Object.keys(monthlyBudgets).forEach((k) => {
-        if (/^\d{4}-\d{2}$/.test(k)) set.add(k);
-      });
-      const sorted = Array.from(set).sort();
-      if (activeMonth !== "All" && !set.has(activeMonth)) activeMonth = "All";
-      monthFilterSelect.innerHTML = "";
-      const all = document.createElement("option");
-      all.value = "All"; all.textContent = "সব মাস (সর্বমোট)";
-      monthFilterSelect.appendChild(all);
-      sorted.forEach((k) => {
+      const years = getAvailableYears();
+      const yearStrs = years.map(String);
+      if (activeYear !== "All" && !yearStrs.includes(activeYear)) {
+        activeYear = String(new Date().getFullYear());
+      }
+
+      yearFilterSelect.innerHTML = "";
+      const allYr = document.createElement("option");
+      allYr.value = "All";
+      allYr.textContent = "সব বছর";
+      yearFilterSelect.appendChild(allYr);
+      years.forEach((y) => {
         const o = document.createElement("option");
-        o.value = k; o.textContent = formatMonthLabelBn(k);
-        monthFilterSelect.appendChild(o);
+        o.value = String(y);
+        o.textContent = toBnDigits(y) + " সাল";
+        yearFilterSelect.appendChild(o);
       });
-      monthFilterSelect.value = activeMonth;
+      yearFilterSelect.value = activeYear;
+
+      monthFilterSelect.innerHTML = "";
+      if (activeYear === "All") {
+        activeMonth = "All";
+        const allM = document.createElement("option");
+        allM.value = "All";
+        allM.textContent = "সব মাস (সর্বমোট)";
+        monthFilterSelect.appendChild(allM);
+        monthFilterSelect.value = "All";
+        monthFilterSelect.disabled = true;
+      } else {
+        monthFilterSelect.disabled = false;
+        const validMonths = [];
+        for (let m = 1; m <= 12; m++) {
+          validMonths.push(activeYear + "-" + String(m).padStart(2, "0"));
+        }
+        if (activeMonth !== "All" && !validMonths.includes(activeMonth)) {
+          activeMonth = "All";
+        }
+        const allM = document.createElement("option");
+        allM.value = "All";
+        allM.textContent = "সব ১২ মাস";
+        monthFilterSelect.appendChild(allM);
+        validMonths.forEach((k, idx) => {
+          const o = document.createElement("option");
+          o.value = k;
+          o.textContent = MONTH_NAMES_BN[idx];
+          monthFilterSelect.appendChild(o);
+        });
+        monthFilterSelect.value = activeMonth;
+      }
     }
 
     function startEdit(entry) {
@@ -3276,13 +3357,19 @@
     function render() {
       updateMonthOptions();
       syncBudgetInputDisplay();
-      const periodItems = activeMonth === "All" ? expenses : expenses.filter((i) => getMonthKey(i.date) === activeMonth);
+      const periodItems = getFilteredPeriodItems();
       const periodInc = periodItems.filter((i) => i.type === "income");
       const periodExp = periodItems.filter((i) => i.type !== "income");
       const totalInc = periodInc.reduce((s, i) => s + i.amount, 0);
       const totalExp = periodExp.reduce((s, i) => s + i.amount, 0);
 
-      totalLabelEl.textContent = activeMonth === "All" ? "মোট উদ্বৃত্ত" : formatMonthLabelBn(activeMonth) + " — উদ্বৃত্ত";
+      if (activeYear === "All") {
+        totalLabelEl.textContent = "মোট উদ্বৃত্ত (সব বছর)";
+      } else if (activeMonth === "All") {
+        totalLabelEl.textContent = toBnDigits(activeYear) + " সাল — মোট উদ্বৃত্ত";
+      } else {
+        totalLabelEl.textContent = formatMonthLabelBn(activeMonth) + " — উদ্বৃত্ত";
+      }
       totalAmountEl.textContent = formatMoney(totalInc - totalExp);
       incomeTotalEl.textContent = formatMoney(totalInc);
       spentTotalEl.textContent = formatMoney(totalExp);
@@ -3402,7 +3489,12 @@
     const goalsListEl = document.getElementById("goalsList");
 
     function getRecurringTargetMonth() {
-      return activeMonth !== "All" ? activeMonth : getTodayISO().slice(0, 7);
+      if (activeMonth !== "All") return activeMonth;
+      const todayMonth = getTodayISO().slice(0, 7);
+      if (activeYear !== "All" && activeYear !== todayMonth.slice(0, 4)) {
+        return activeYear + "-01";
+      }
+      return todayMonth;
     }
 
     function updateApplyRecurringLabel() {
@@ -3414,16 +3506,10 @@
     }
 
     function updateOverviewYearOptions() {
-      const currentYr = new Date().getFullYear();
-      const years = new Set([currentYr]);
-      expenses.forEach((i) => {
-        const y = Number(String(i.date || "").slice(0, 4));
-        if (Number.isInteger(y) && y >= 1970 && y <= 2100) years.add(y);
-      });
-      const sortedYears = Array.from(years).sort((a, b) => b - a);
-      if (!years.has(activeOverviewYear)) activeOverviewYear = currentYr;
+      const years = getAvailableYears();
+      if (!years.includes(activeOverviewYear)) activeOverviewYear = new Date().getFullYear();
       overviewYearFilter.innerHTML = "";
-      sortedYears.forEach((y) => {
+      years.forEach((y) => {
         const o = document.createElement("option");
         o.value = String(y);
         o.textContent = toBnDigits(y) + " সাল";
@@ -4115,7 +4201,7 @@
     }
 
     exportCsvBtn.addEventListener("click", () => {
-      const target = activeMonth === "All" ? expenses : expenses.filter((i) => getMonthKey(i.date) === activeMonth);
+      const target = getFilteredPeriodItems();
       if (target.length === 0) return;
       const rows = target.map((i) => [
         escapeCsvCell(i.date), escapeCsvCell(i.type === "income" ? "আয়" : "ব্যয়"),
@@ -4123,7 +4209,10 @@
       ].join(","));
       const blob = new Blob(["\uFEFF" + ["তারিখ,ধরন,বিবরণ,খাত,পরিমাণ (টাকা)", ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = "budget-khata-" + (activeMonth === "All" ? getTodayISO() : activeMonth) + ".csv";
+      const suffix = activeMonth !== "All"
+        ? activeMonth
+        : (activeYear !== "All" ? activeYear : "all-" + getTodayISO());
+      const a = document.createElement("a"); a.href = url; a.download = "budget-khata-" + suffix + ".csv";
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       showPopupToast(toBnDigits(target.length) + "টি হিসাব CSV ফাইলে ডাউনলোড হয়েছে।", "success");
     });
@@ -4362,23 +4451,34 @@
     budgetLimitInput.addEventListener("blur", () => { syncBudgetInputDisplay(true); });
 
     function stepMonth(delta) {
-      const monthVals = Array.from(monthFilterSelect.options)
-        .map((o) => o.value)
-        .filter((v) => v !== "All");
-      if (monthVals.length === 0) return;
-      if (activeMonth === "All") {
-        const cur = getTodayISO().slice(0, 7);
-        activeMonth = monthVals.includes(cur) ? cur : monthVals[monthVals.length - 1];
+      const years = getAvailableYears();
+      if (years.length === 0) return;
+      const minYr = years[0];
+      const maxYr = years[years.length - 1];
+      const todayISO = getTodayISO();
+      const curYr = Number(todayISO.slice(0, 4));
+      const curMo = Number(todayISO.slice(5, 7));
+
+      if (activeYear === "All") {
+        activeYear = String(curYr);
+        activeMonth = activeYear + "-" + String(curMo).padStart(2, "0");
+      } else if (activeMonth === "All") {
+        const y = Number(activeYear);
+        const startMo = (y === curYr) ? curMo : (delta > 0 ? 1 : 12);
+        activeMonth = activeYear + "-" + String(startMo).padStart(2, "0");
       } else {
-        const idx = monthVals.indexOf(activeMonth);
-        if (idx === -1) {
-          activeMonth = monthVals[monthVals.length - 1];
-        } else {
-          const nextIdx = Math.max(0, Math.min(monthVals.length - 1, idx + delta));
-          activeMonth = monthVals[nextIdx];
-        }
+        let y = Number(activeMonth.slice(0, 4));
+        let m = Number(activeMonth.slice(5, 7)) + delta;
+        if (m < 1) { m = 12; y -= 1; }
+        else if (m > 12) { m = 1; y += 1; }
+        if (y < minYr) { y = minYr; m = 1; }
+        else if (y > maxYr) { y = maxYr; m = 12; }
+        activeYear = String(y);
+        activeMonth = activeYear + "-" + String(m).padStart(2, "0");
       }
-      monthFilterSelect.value = activeMonth;
+
+      if (activeYear !== "All") activeOverviewYear = Number(activeYear);
+      updateMonthOptions();
       syncBudgetInputDisplay(true);
       updateApplyRecurringLabel();
       render();
@@ -4386,6 +4486,23 @@
 
     prevMonthBtn.addEventListener("click", () => stepMonth(-1));
     nextMonthBtn.addEventListener("click", () => stepMonth(1));
+
+    yearFilterSelect.addEventListener("change", () => {
+      const prevMonthSuffix = activeMonth !== "All" && /^\d{4}-\d{2}$/.test(activeMonth)
+        ? activeMonth.slice(5, 7)
+        : "";
+      activeYear = yearFilterSelect.value;
+      if (activeYear === "All") {
+        activeMonth = "All";
+      } else {
+        activeOverviewYear = Number(activeYear);
+        activeMonth = prevMonthSuffix ? (activeYear + "-" + prevMonthSuffix) : "All";
+      }
+      updateMonthOptions();
+      syncBudgetInputDisplay(true);
+      updateApplyRecurringLabel();
+      render();
+    });
 
     monthFilterSelect.addEventListener("change", () => {
       activeMonth = monthFilterSelect.value;
